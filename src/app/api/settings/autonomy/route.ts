@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { initialSettings } from "@/lib/data";
+import { readJsonFile, writeJsonFile } from "@/lib/db";
+import type { Settings } from "@/types";
 
 const autonomySchema = z.object({
   autoArchiveNewsletter: z.boolean(),
@@ -13,7 +14,8 @@ const autonomySchema = z.object({
 });
 
 export async function GET() {
-  return NextResponse.json({ settings: initialSettings });
+  const settings = await readJsonFile<Settings>("settings.json");
+  return NextResponse.json({ settings });
 }
 
 export async function PUT(req: NextRequest) {
@@ -26,6 +28,11 @@ export async function PUT(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const current = await readJsonFile<Settings>("settings.json");
+    const updated: Settings = { ...current, autonomy: parsed.data };
+    await writeJsonFile("settings.json", updated);
+
     return NextResponse.json({
       autonomy: parsed.data,
       updatedAt: new Date().toISOString(),

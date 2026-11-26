@@ -6,14 +6,19 @@ import {
   Check,
   CheckCircle2,
   Crown,
+  FolderCog,
   Paperclip,
+  Pencil,
+  Plus,
+  Radio,
   RefreshCw,
   Search,
   ShieldAlert,
   Sparkles,
+  Trash2,
   UserPlus,
+  X,
 } from "lucide-react";
-import { ConfidenceBar } from "@/components/ConfidenceBar";
 import { PriorityBadge } from "@/components/PriorityBadge";
 import { useStandByMe } from "@/context/StandByMeContext";
 import { formatDateShort, formatTimeShort, resolveContact } from "@/lib/data";
@@ -30,7 +35,13 @@ export default function PostaPage() {
     setSelectedEmailId,
     approveReply,
     regenerateReply,
+    postponeEmail,
     markNotSpam,
+    moveEmailToFolder,
+    simulateIncomingEmail,
+    createFolder,
+    renameFolder,
+    deleteFolder,
     confirmCalendarEvent,
     toggleTask,
     addSuggestedContact,
@@ -41,7 +52,37 @@ export default function PostaPage() {
   const [tone, setTone] = useState<ReplyTone>("formale");
   const [draftText, setDraftText] = useState("");
 
+  // Custom groupings management
+  const [showGroupManager, setShowGroupManager] = useState(false);
+  const [newGroupName, setNewGroupName] = useState("");
+  const [editingGroup, setEditingGroup] = useState<string | null>(null);
+  const [editingValue, setEditingValue] = useState("");
+
+  // Presentation live email simulation
+  const [simIntervalSec, setSimIntervalSec] = useState<0 | 15 | 30>(0);
+
   const folders = ["Tutte", ...settings.folders];
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.shiftKey && e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        simulateIncomingEmail();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [simulateIncomingEmail]);
+
+  useEffect(() => {
+    if (simIntervalSec === 0) return;
+    const timer = setInterval(() => {
+      simulateIncomingEmail();
+    }, simIntervalSec * 1000);
+    return () => clearInterval(timer);
+  }, [simIntervalSec, simulateIncomingEmail]);
 
   const filteredEmails = useMemo(() => {
     return emails.filter((e) => {
@@ -85,32 +126,186 @@ export default function PostaPage() {
     ? calendarEvents.find((ev) => ev.emailId === selectedEmail.id)
     : null;
 
+  const handleCreateGroup = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newGroupName.trim()) return;
+    createFolder(newGroupName);
+    setNewGroupName("");
+  };
+
+  const handleSaveRename = (oldName: string) => {
+    if (editingValue.trim() && editingValue.trim() !== oldName) {
+      renameFolder(oldName, editingValue.trim());
+      if (activeFolder === oldName) setActiveFolder(editingValue.trim());
+    }
+    setEditingGroup(null);
+    setEditingValue("");
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3.5 lg:h-full lg:overflow-hidden">
+      {/* Header */}
+      <header className="flex shrink-0 flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-[28px] font-semibold leading-[36px] text-[#0F172A]">
-            Posta Intelligente
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[#0F172A]">
+            Posta
           </h1>
-          <p className="text-sm text-[#64748B]">
-            Smistamento automatico per cartelle, sintesi allegati e bozze AI
+          <p className="text-xs text-[#64748B]">
+            Smistamento per raggruppamenti personalizzati e bozze AI
           </p>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cerca mittente o oggetto..."
-            className="w-full rounded-lg border border-[#E2E8F0] bg-white py-2 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#4F46E5] focus:outline-none"
-          />
-        </div>
-      </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Live Presentation Simulation */}
+          <div className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white p-1">
+            <button
+              type="button"
+              onClick={simulateIncomingEmail}
+              title="Simula arrivo email live (Shift+E)"
+              className="inline-flex items-center gap-1.5 rounded-md bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 transition hover:bg-teal-100"
+            >
+              <Radio className="h-3.5 w-3.5 text-[#14B8A6]" />
+              Simula arrivo
+            </button>
+            <select
+              aria-label="Timer simulazione live"
+              value={simIntervalSec}
+              onChange={(e) =>
+                setSimIntervalSec(Number(e.target.value) as 0 | 15 | 30)
+              }
+              className="rounded-md bg-transparent px-1.5 py-1 text-[11px] font-medium text-[#64748B] focus:outline-none"
+            >
+              <option value={0}>Manuale</option>
+              <option value={15}>Auto 15s</option>
+              <option value={30}>Auto 30s</option>
+            </select>
+          </div>
 
-      {/* Folder pills */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => setShowGroupManager((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+              showGroupManager
+                ? "border-[#4F46E5] bg-indigo-50 text-[#4F46E5]"
+                : "border-[#E2E8F0] bg-white text-[#64748B] hover:text-[#0F172A]"
+            }`}
+          >
+            <FolderCog className="h-3.5 w-3.5" />
+            Raggruppamenti
+          </button>
+
+          <div className="relative w-full sm:w-56">
+            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#64748B]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cerca email..."
+              className="w-full rounded-lg border border-[#E2E8F0] bg-white py-1.5 pl-8 pr-3 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#4F46E5] focus:outline-none"
+            />
+          </div>
+        </div>
+      </header>
+
+      {/* Groupings Manager Drawer */}
+      {showGroupManager && (
+        <section className="shrink-0 rounded-xl border border-[#E2E8F0] bg-white p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+              Personalizza raggruppamenti posta
+            </h2>
+            <button
+              type="button"
+              onClick={() => setShowGroupManager(false)}
+              className="rounded p-1 text-[#64748B] hover:bg-slate-100"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            {settings.folders.map((folder) => (
+              <div
+                key={folder}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs"
+              >
+                {editingGroup === folder ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSaveRename(folder);
+                    }}
+                    className="inline-flex items-center gap-1"
+                  >
+                    <input
+                      type="text"
+                      value={editingValue}
+                      onChange={(e) => setEditingValue(e.target.value)}
+                      autoFocus
+                      className="w-28 rounded border border-[#4F46E5] bg-white px-1.5 py-0.5 text-xs focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="text-[#16A34A]"
+                      aria-label="Salva nome"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <span className="font-medium text-[#0F172A]">{folder}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingGroup(folder);
+                        setEditingValue(folder);
+                      }}
+                      title="Rinomina"
+                      className="text-[#64748B] hover:text-[#4F46E5]"
+                    >
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                    {settings.folders.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          deleteFolder(folder);
+                          if (activeFolder === folder) setActiveFolder("Tutte");
+                        }}
+                        title="Elimina"
+                        className="text-[#64748B] hover:text-[#DC2626]"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <form onSubmit={handleCreateGroup} className="mt-3 flex gap-2">
+            <input
+              type="text"
+              value={newGroupName}
+              onChange={(e) => setNewGroupName(e.target.value)}
+              placeholder="Nuovo raggruppamento (es. Partner, Legale)..."
+              className="w-full max-w-xs rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#4F46E5] focus:bg-white focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!newGroupName.trim()}
+              className="inline-flex items-center gap-1 rounded-lg bg-[#4F46E5] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#3730A3] disabled:opacity-40"
+            >
+              <Plus className="h-3.5 w-3.5" /> Aggiungi
+            </button>
+          </form>
+        </section>
+      )}
+
+      {/* Folder Pills */}
+      <div className="flex shrink-0 gap-1.5 overflow-x-auto pb-0.5">
         {folders.map((folder) => {
           const count =
             folder === "Tutte"
@@ -123,7 +318,7 @@ export default function PostaPage() {
               key={folder}
               type="button"
               onClick={() => setActiveFolder(folder)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
                 active
                   ? "bg-[#4F46E5] text-white"
                   : "border border-[#E2E8F0] bg-white text-[#64748B] hover:border-slate-300 hover:text-[#0F172A]"
@@ -131,7 +326,7 @@ export default function PostaPage() {
             >
               <span>{folder}</span>
               <span
-                className={`font-mono-tech rounded-full px-1.5 py-0.5 text-[11px] ${
+                className={`font-mono-tech rounded-full px-1.5 py-0.5 text-[10px] ${
                   active ? "bg-white/20 text-white" : "bg-slate-100 text-[#0F172A]"
                 }`}
               >
@@ -142,13 +337,13 @@ export default function PostaPage() {
         })}
       </div>
 
-      {/* 2-Column Master/Detail */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* Master-Detail */}
+      <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-12">
         {/* Email List */}
-        <div className="space-y-2 lg:col-span-5">
+        <div className="max-h-[360px] space-y-2 overflow-y-auto pr-1 lg:col-span-5 lg:max-h-none">
           {filteredEmails.length === 0 ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-8 text-center text-sm text-[#64748B]">
-              Nessuna email trovata in questa cartella.
+              Nessuna email trovata in questo raggruppamento.
             </div>
           ) : (
             filteredEmails.map((em) => {
@@ -160,48 +355,38 @@ export default function PostaPage() {
                   key={em.id}
                   type="button"
                   onClick={() => setSelectedEmailId(em.id)}
-                  className={`w-full rounded-xl border p-4 text-left transition ${
+                  className={`w-full rounded-xl border p-3 text-left transition ${
                     isSelected
-                      ? "border-[#4F46E5] bg-indigo-50/40 ring-1 ring-[#4F46E5]"
+                      ? "border-[#4F46E5] bg-indigo-50/40"
                       : "border-[#E2E8F0] bg-white hover:border-slate-300"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-semibold text-[#0F172A]">
-                      {c?.name ?? em.from}
-                      {c?.company ? ` · ${c.company}` : ""}
-                    </span>
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <PriorityBadge priority={em.ai.priority} />
+                      <span className="truncate text-xs font-semibold text-[#0F172A]">
+                        {c?.name ?? em.from}
+                      </span>
+                      {c?.tier === "vip" && (
+                        <Crown className="h-3 w-3 shrink-0 text-amber-500" />
+                      )}
+                    </div>
                     <span className="font-mono-tech shrink-0 text-[11px] text-[#64748B]">
-                      {formatDateShort(em.date)} {formatTimeShort(em.date)}
+                      {formatTimeShort(em.date)}
                     </span>
                   </div>
 
-                  <p className="mt-1 truncate text-sm font-semibold text-[#0F172A]">
+                  <p className="mt-1 truncate text-sm font-medium text-[#0F172A]">
                     {em.subject}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">
-                    {em.ai.summary}
-                  </p>
 
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <PriorityBadge
-                      priority={em.ai.priority}
-                      isNewsletter={em.ai.isNewsletter}
-                      isSpam={em.ai.isSpam}
-                      category={em.ai.category}
-                      status={em.status}
-                    />
-                    <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
-                      {em.attachments.length > 0 && (
-                        <span className="inline-flex items-center gap-1">
-                          <Paperclip className="h-3 w-3" />
-                          {em.attachments.length}
-                        </span>
-                      )}
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium">
-                        {em.ai.folder}
-                      </span>
-                    </div>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <p className="truncate text-xs text-[#64748B]">
+                      {em.ai.summary}
+                    </p>
+                    {em.status === "gestita" && (
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
+                    )}
                   </div>
                 </button>
               );
@@ -210,293 +395,232 @@ export default function PostaPage() {
         </div>
 
         {/* Email Detail */}
-        <div className="lg:col-span-7">
+        <div className="overflow-y-auto lg:col-span-7">
           {!selectedEmail ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-white p-10 text-center text-sm text-[#64748B]">
-              Seleziona un&apos;email per visualizzare il dettaglio e le azioni AI.
+              Seleziona un&apos;email per visualizzarne i dettagli.
             </div>
           ) : (
-            <div className="space-y-5 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.08)] sm:p-6">
-              {/* Header Dettaglio */}
-              <div className="border-b border-[#E2E8F0] pb-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-5">
+              {/* Top Meta & Quick Folder Move */}
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <PriorityBadge
-                      priority={selectedEmail.ai.priority}
-                      isNewsletter={selectedEmail.ai.isNewsletter}
-                      isSpam={selectedEmail.ai.isSpam}
-                      category={selectedEmail.ai.category}
-                      status={selectedEmail.status}
-                    />
-                    {senderContact?.tier === "vip" && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-600/20">
-                        <Crown className="h-3 w-3" />
-                        VIP
-                      </span>
-                    )}
+                    <PriorityBadge priority={selectedEmail.ai.priority} />
+                    <select
+                      aria-label="Sposta in raggruppamento"
+                      value={selectedEmail.ai.folder}
+                      onChange={(e) =>
+                        moveEmailToFolder(selectedEmail.id, e.target.value)
+                      }
+                      className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-medium text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
+                    >
+                      {settings.folders.map((f) => (
+                        <option key={f} value={f}>
+                          {f}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="text-[11px] text-[#64748B]">
+                      {formatDateShort(selectedEmail.date)} ·{" "}
+                      {formatTimeShort(selectedEmail.date)}
+                    </span>
                   </div>
-                  <ConfidenceBar
-                    confidence={selectedEmail.ai.confidence}
-                    threshold={settings.autonomy.minConfidenceForAutoAction}
-                  />
-                </div>
-
-                <h2 className="mt-3 text-lg font-semibold text-[#0F172A]">
-                  {selectedEmail.subject}
-                </h2>
-
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
-                  <div>
-                    <span className="font-medium text-[#0F172A]">
+                  <h2 className="mt-2 text-lg font-semibold text-[#0F172A]">
+                    {selectedEmail.subject}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#64748B]">
+                    Da{" "}
+                    <strong className="text-[#0F172A]">
                       {senderContact?.name ?? selectedEmail.from}
-                    </span>{" "}
+                    </strong>{" "}
                     &lt;{selectedEmail.from}&gt;
-                    {senderContact?.company && ` · ${senderContact.company}`}
-                    {senderContact?.role && ` · ${senderContact.role}`}
-                  </div>
-                  <span className="font-mono-tech">
-                    {formatDateShort(selectedEmail.date)}{" "}
-                    {formatTimeShort(selectedEmail.date)}
-                  </span>
+                  </p>
                 </div>
+
+                {selectedEmail.status === "da_gestire" &&
+                  !selectedEmail.ai.isSpam && (
+                    <button
+                      type="button"
+                      onClick={() => postponeEmail(selectedEmail.id)}
+                      className="rounded-lg border border-[#E2E8F0] px-2.5 py-1 text-xs font-medium text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A]"
+                    >
+                      Posticipa
+                    </button>
+                  )}
               </div>
 
-              {/* Banner Suggested Contact (e.g. e13 Roberto Galli) */}
-              {selectedEmail.ai.suggestedContact && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <UserPlus className="h-5 w-5 text-[#14B8A6]" />
-                    <div>
-                      <p className="text-xs font-semibold text-[#0F172A]">
-                        ✦ Nuovo contatto rilevato:{" "}
-                        {selectedEmail.ai.suggestedContact.name}
-                      </p>
-                      <p className="text-xs text-[#64748B]">
-                        {selectedEmail.ai.suggestedContact.company} ·{" "}
-                        {selectedEmail.ai.suggestedContact.email}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => addSuggestedContact(selectedEmail.id)}
-                    className="rounded-lg bg-[#14B8A6] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-600"
-                  >
-                    Aggiungi in rubrica
-                  </button>
-                </div>
-              )}
-
-              {/* Banner Spam / Phishing */}
+              {/* Spam / New contact alerts */}
               {selectedEmail.ai.isSpam && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
-                  <div className="flex items-start gap-2.5">
-                    <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
-                    <div>
-                      <p className="text-xs font-semibold text-amber-900">
-                        Segnalata come{" "}
-                        {selectedEmail.ai.category === "phishing"
-                          ? "tentativo di phishing"
-                          : "spam"}
-                      </p>
-                      <p className="text-xs text-amber-800">
-                        {selectedEmail.ai.flagReason}
-                      </p>
-                    </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5">
+                  <div className="flex items-center gap-2 text-xs text-[#DC2626]">
+                    <ShieldAlert className="h-4 w-4 shrink-0" />
+                    <span>{selectedEmail.ai.flagReason ?? "Segnalata come spam"}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => markNotSpam(selectedEmail.id)}
-                    className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-900 transition hover:bg-amber-100"
+                    className="rounded-md border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] hover:bg-red-100"
                   >
                     Non è spam
                   </button>
                 </div>
               )}
 
-              {/* Original Body */}
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#0F172A] whitespace-pre-line">
+              {selectedEmail.ai.suggestedContact && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5">
+                  <span className="text-xs text-[#0F172A]">
+                    Nuovo contatto:{" "}
+                    <strong>{selectedEmail.ai.suggestedContact.name}</strong> (
+                    {selectedEmail.ai.suggestedContact.company})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => addSuggestedContact(selectedEmail.id)}
+                    className="inline-flex items-center gap-1 rounded-md bg-[#4F46E5] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#3730A3]"
+                  >
+                    <UserPlus className="h-3 w-3" /> Salva
+                  </button>
+                </div>
+              )}
+
+              {/* Body */}
+              <div className="whitespace-pre-line text-sm leading-relaxed text-[#0F172A]">
                 {selectedEmail.body}
               </div>
 
-              {/* Attachments + ✦ Sintesi allegato */}
+              {/* Attachments */}
               {selectedEmail.attachments.length > 0 && (
-                <div className="space-y-2 rounded-xl border border-[#E2E8F0] bg-white p-4">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                  <div className="flex flex-wrap gap-2">
                     {selectedEmail.attachments.map((att) => (
                       <span
                         key={att.name}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#0F172A]"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs text-[#0F172A]"
                       >
-                        <Paperclip className="h-3.5 w-3.5 text-[#64748B]" />
+                        <Paperclip className="h-3 w-3 text-[#64748B]" />
                         {att.name}
-                        <span className="font-mono-tech text-[11px] text-[#64748B]">
-                          ({att.sizeKb} KB)
-                        </span>
                       </span>
                     ))}
                   </div>
                   {selectedEmail.ai.attachmentSummary && (
-                    <div className="rounded-lg bg-teal-50/60 p-3 text-xs leading-relaxed text-[#0F172A]">
-                      <span className="font-semibold text-[#14B8A6]">
-                        ✦ Sintesi allegato:{" "}
-                      </span>
+                    <p className="mt-2 text-xs text-[#64748B]">
                       {selectedEmail.ai.attachmentSummary}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Linked tasks & calendar */}
+              {(linkedTasks.length > 0 || linkedCalEvent) && (
+                <div className="space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                  {linkedTasks.map((t) => (
+                    <label
+                      key={t.id}
+                      className="flex cursor-pointer items-center justify-between gap-2 text-xs"
+                    >
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={t.done}
+                          onChange={() => toggleTask(t.id)}
+                          className="accent-[#4F46E5]"
+                        />
+                        <span
+                          className={
+                            t.done ? "line-through text-[#64748B]" : "text-[#0F172A]"
+                          }
+                        >
+                          {t.title}
+                        </span>
+                      </span>
+                      <span className="font-mono-tech text-[#64748B]">
+                        {formatDateShort(t.dueDate)}
+                      </span>
+                    </label>
+                  ))}
+
+                  {linkedCalEvent && (
+                    <div className="flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2 text-xs">
+                      <span className="flex items-center gap-1.5 font-medium text-[#0F172A]">
+                        <Calendar className="h-3.5 w-3.5 text-[#4F46E5]" />
+                        {linkedCalEvent.title} ·{" "}
+                        {formatTimeShort(linkedCalEvent.start)}
+                      </span>
+                      {linkedCalEvent.status === "draft" ? (
+                        <button
+                          type="button"
+                          onClick={() => confirmCalendarEvent(linkedCalEvent.id)}
+                          className="rounded-md bg-[#4F46E5] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#3730A3]"
+                        >
+                          Conferma invito
+                        </button>
+                      ) : (
+                        <span className="text-[11px] font-medium text-[#16A34A]">
+                          Confermato
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Bozza Invito Calendario */}
-              {selectedEmail.ai.calendarEvent && linkedCalEvent && (
-                <div className="rounded-xl border border-dashed border-[#4F46E5] bg-indigo-50/40 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-start gap-2.5">
-                      <Calendar className="mt-0.5 h-5 w-5 text-[#4F46E5]" />
-                      <div>
-                        <p className="text-xs font-semibold text-[#4F46E5]">
-                          ✦ Bozza Invito Calendario
-                        </p>
-                        <p className="text-sm font-semibold text-[#0F172A]">
-                          {linkedCalEvent.title}
-                        </p>
-                        <p className="font-mono-tech mt-0.5 text-xs text-[#64748B]">
-                          {formatDateShort(linkedCalEvent.start)} alle{" "}
-                          {formatTimeShort(linkedCalEvent.start)} ·{" "}
-                          {linkedCalEvent.durationMinutes} min
-                        </p>
+              {/* AI Reply Draft */}
+              {selectedEmail.ai.suggestedReply !== null &&
+                !selectedEmail.ai.isSpam && (
+                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+                        <Sparkles className="h-3.5 w-3.5 text-[#14B8A6]" />
+                        Bozza risposta AI
+                      </span>
+                      <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-white p-0.5 text-[11px]">
+                        {(["formale", "cordiale"] as ReplyTone[]).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => {
+                              setTone(t);
+                              regenerateReply(selectedEmail.id, t);
+                            }}
+                            className={`rounded-md px-2.5 py-0.5 font-medium capitalize ${
+                              tone === t
+                                ? "bg-[#4F46E5] text-white"
+                                : "text-[#64748B]"
+                            }`}
+                          >
+                            {t}
+                          </button>
+                        ))}
                       </div>
                     </div>
 
-                    {linkedCalEvent.status === "confirmed" ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-[#16A34A]">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Confermato
-                      </span>
-                    ) : linkedCalEvent.status === "discarded" ? (
-                      <span className="text-xs font-medium text-[#64748B]">
-                        Scartato
-                      </span>
-                    ) : (
+                    <textarea
+                      rows={4}
+                      value={draftText}
+                      onChange={(e) => setDraftText(e.target.value)}
+                      className="mt-2.5 w-full rounded-lg border border-[#E2E8F0] bg-white p-2.5 text-xs leading-relaxed text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
+                    />
+
+                    <div className="mt-2.5 flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => confirmCalendarEvent(linkedCalEvent.id)}
-                        className="rounded-lg bg-[#4F46E5] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#3730A3]"
+                        onClick={() => approveReply(selectedEmail.id, draftText)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#3730A3]"
                       >
-                        Conferma invito
+                        <Check className="h-3.5 w-3.5" />
+                        Approva e invia
                       </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Task collegati */}
-              {linkedTasks.length > 0 && (
-                <div className="space-y-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                    ✦ Task collegati ({linkedTasks.length})
-                  </h3>
-                  <div className="space-y-1.5">
-                    {linkedTasks.map((tk) => {
-                      const owner = contacts.find((c) => c.id === tk.ownerId);
-                      return (
-                        <label
-                          key={tk.id}
-                          className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#E2E8F0] p-2.5 transition hover:bg-slate-50"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <input
-                              type="checkbox"
-                              checked={tk.done}
-                              onChange={() => toggleTask(tk.id)}
-                              className="h-4 w-4 rounded border-slate-300 text-[#4F46E5] focus:ring-[#4F46E5]"
-                            />
-                            <span
-                              className={`text-xs font-medium ${
-                                tk.done
-                                  ? "text-[#64748B] line-through"
-                                  : "text-[#0F172A]"
-                              }`}
-                            >
-                              {tk.title}
-                            </span>
-                          </div>
-                          <span className="shrink-0 text-[11px] text-[#64748B]">
-                            {owner?.name ?? tk.ownerId} ·{" "}
-                            <span className="font-mono-tech">
-                              {formatDateShort(tk.dueDate)}
-                            </span>
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Bozza di Risposta AI */}
-              {selectedEmail.ai.suggestedReply !== null && (
-                <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-                      <Sparkles className="h-4 w-4 text-[#14B8A6]" />
-                      Bozza di risposta generata dall&apos;AI
-                    </div>
-
-                    <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs">
-                      {(["formale", "cordiale"] as ReplyTone[]).map((t) => (
-                        <button
-                          key={t}
-                          type="button"
-                          onClick={() => {
-                            setTone(t);
-                            regenerateReply(selectedEmail.id, t);
-                          }}
-                          className={`rounded-md px-2.5 py-1 font-medium capitalize transition ${
-                            tone === t
-                              ? "bg-white text-[#4F46E5] shadow-xs"
-                              : "text-[#64748B] hover:text-[#0F172A]"
-                          }`}
-                        >
-                          {t}
-                        </button>
-                      ))}
+                      <button
+                        type="button"
+                        onClick={() => regenerateReply(selectedEmail.id, tone)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#0F172A]"
+                      >
+                        <RefreshCw className="h-3 w-3" /> Rigenera
+                      </button>
                     </div>
                   </div>
-
-                  <textarea
-                    rows={4}
-                    value={draftText}
-                    onChange={(e) => setDraftText(e.target.value)}
-                    className="w-full rounded-lg border border-[#E2E8F0] bg-white p-3 text-sm text-[#0F172A] focus:border-[#4F46E5] focus:outline-none"
-                  />
-
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => regenerateReply(selectedEmail.id, tone)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] transition hover:bg-slate-50"
-                    >
-                      <RefreshCw className="h-3.5 w-3.5 text-[#64748B]" />
-                      Rigenera
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => approveReply(selectedEmail.id, draftText)}
-                      disabled={
-                        !draftText.trim() || selectedEmail.status === "gestita"
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#3730A3] disabled:opacity-50"
-                    >
-                      <Check className="h-4 w-4" />
-                      {selectedEmail.status === "gestita"
-                        ? "Già approvata e inviata"
-                        : "Approva e Invia"}
-                    </button>
-                  </div>
-                </div>
-              )}
+                )}
             </div>
           )}
         </div>

@@ -1,17 +1,13 @@
 import { NextResponse } from "next/server";
-import {
-  initialContacts,
-  initialEmails,
-  initialSettings,
-  initialTasks,
-} from "@/lib/data";
+import { readFullState } from "@/lib/db";
 
 export async function GET() {
-  const today = initialSettings.demoToday;
-  const urgent = initialEmails.filter(
+  const { contacts, emails, settings, tasks } = await readFullState();
+  const today = settings.demoToday;
+  const urgent = emails.filter(
     (e) => e.ai.priority === "alta" && e.status === "da_gestire"
   );
-  const deadlines = initialEmails
+  const deadlines = emails
     .flatMap((e) =>
       e.ai.deadlines.map((d) => ({
         emailId: e.id,
@@ -21,15 +17,13 @@ export async function GET() {
     )
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const meetingDrafts = initialEmails.filter(
-    (e) => e.ai.calendarEvent !== null
-  );
-  const newsletters = initialEmails.filter((e) => e.ai.isNewsletter);
-  const openTasks = initialTasks.filter((t) => !t.done);
+  const meetingDrafts = emails.filter((e) => e.ai.calendarEvent !== null);
+  const newsletters = emails.filter((e) => e.ai.isNewsletter);
+  const openTasks = tasks.filter((t) => !t.done);
 
   return NextResponse.json({
     demoToday: today,
-    owner: initialContacts.find((c) => c.id === initialSettings.mailboxOwnerId),
+    owner: contacts.find((c) => c.id === settings.mailboxOwnerId),
     kpis: {
       urgentCount: urgent.length,
       dueSoonCount: deadlines.filter((d) => d.date <= "2026-11-28").length,

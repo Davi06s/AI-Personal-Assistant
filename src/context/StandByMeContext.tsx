@@ -5,10 +5,10 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import {
-  buildInitialAuditLog,
   buildInitialCalendarEvents,
   initialContacts,
   initialEmails,
@@ -16,20 +16,16 @@ import {
   initialTasks,
 } from "@/lib/data";
 import type {
-  AuditLogEntry,
   AutonomySettings,
   CalendarEvent,
   Contact,
   ContactTier,
   Email,
-  EmailStatus,
   ReplyTone,
   Settings,
   Task,
   ToastMessage,
 } from "@/types";
-
-const STORAGE_KEY = "standbyme_mvp_state_v1";
 
 interface PersistedState {
   emails: Email[];
@@ -37,20 +33,100 @@ interface PersistedState {
   tasks: Task[];
   settings: Settings;
   calendarEvents: CalendarEvent[];
-  auditLog: AuditLogEntry[];
 }
 
-interface UndoSnapshot {
-  emailId?: string;
-  prevEmailStatus?: EmailStatus;
-  prevEmailFolder?: string;
-  prevIsSpam?: boolean;
-  taskId?: string;
-  prevTaskDone?: boolean;
-  eventId?: string;
-  prevEventStatus?: CalendarEvent["status"];
-  addedContactId?: string;
-}
+const DEMO_INCOMING_EMAILS: Omit<Email, "id" | "date">[] = [
+  {
+    fromId: "c2",
+    from: "laura.ferrari@acmebank.it",
+    to: ["marco.bianchi@codeplay.it"],
+    subject: "URGENTE: Firma addendum SLA entro le 17:00",
+    body: "Ciao Marco,\nil team legale di Acme Bank ha appena approvato l'addendum SLA per il go-live di venerdì. Ci serve la tua controfirma entro le 17:00 di oggi per sbloccare il rilascio in produzione.\n\nGrazie,\nLaura",
+    attachments: [{ name: "Addendum_SLA_AcmeBank_v2.pdf", type: "pdf", sizeKb: 420 }],
+    status: "da_gestire",
+    ai: {
+      category: "cliente",
+      folder: "Clienti VIP",
+      isSpam: false,
+      isNewsletter: false,
+      priority: "alta",
+      priorityReason: "Cliente VIP + scadenza odierna entro le 17:00",
+      flagReason: null,
+      summary: "Acme Bank richiede la controfirma dell'addendum SLA entro le 17:00 per sbloccare il rilascio.",
+      deadlines: [{ date: "2026-11-26", description: "Controfirma addendum SLA Acme Bank" }],
+      taskIds: [],
+      suggestedReply:
+        "Ciao Laura,\n\nperfetto, verifico subito l'addendum SLA e ti invio il documento controfirmato prima delle 17:00.\n\nUn saluto,\nMarco",
+      calendarEvent: null,
+      attachmentSummary: "Addendum SLA v2 (420 KB) pronto per firma digitale.",
+      suggestedContact: null,
+      confidence: 0.96,
+    },
+  },
+  {
+    fromId: null,
+    from: "davide.moretti@finovate.eu",
+    to: ["marco.bianchi@codeplay.it"],
+    subject: "Richiesta demo Stand By Me per 40 manager",
+    body: "Buongiorno Marco,\nabbiamo visto la vostra piattaforma e vorremmo organizzare una call conoscitiva domani mattina alle 11:00 per valutare un rollout su 40 manager.\n\nA presto,\nDavide Moretti",
+    attachments: [],
+    status: "da_gestire",
+    ai: {
+      category: "cliente",
+      folder: "Nuovi contatti",
+      isSpam: false,
+      isNewsletter: false,
+      priority: "alta",
+      priorityReason: "Nuovo lead enterprise interessato a 40 licenze",
+      flagReason: null,
+      summary: "Finovate richiede una demo per 40 manager domani alle 11:00.",
+      deadlines: [{ date: "2026-11-27", description: "Call demo Finovate" }],
+      taskIds: [],
+      suggestedReply:
+        "Buongiorno Davide,\n\ncon molto piacere! Confermo la disponibilità per domani alle 11:00. Le invio a breve l'invito con il link al meeting.\n\nCordiali saluti,\nMarco Bianchi",
+      calendarEvent: {
+        title: "Demo Stand By Me · Finovate",
+        start: "2026-11-27T11:00:00",
+        durationMinutes: 30,
+      },
+      attachmentSummary: null,
+      suggestedContact: {
+        name: "Davide Moretti",
+        email: "davide.moretti@finovate.eu",
+        company: "Finovate",
+        type: "cliente",
+      },
+      confidence: 0.92,
+    },
+  },
+  {
+    fromId: "c4",
+    from: "elena.marino@novaenergia.it",
+    to: ["marco.bianchi@codeplay.it"],
+    subject: "Aggiornamento KPI Q4 e materiali workshop",
+    body: "Ciao Marco,\nin allegato trovi le slide aggiornate con i KPI Q4 in vista del nostro prossimo workshop operativo.\n\nA presto,\nElena",
+    attachments: [{ name: "KPI_Q4_NovaEnergia.pptx", type: "pptx", sizeKb: 1280 }],
+    status: "da_gestire",
+    ai: {
+      category: "cliente",
+      folder: "Clienti standard",
+      isSpam: false,
+      isNewsletter: false,
+      priority: "media",
+      priorityReason: "Materiale preparatorio cliente",
+      flagReason: null,
+      summary: "Elena Marino ha condiviso le slide con i KPI Q4 per il workshop.",
+      deadlines: [],
+      taskIds: [],
+      suggestedReply:
+        "Ciao Elena,\n\ngrazie mille per le slide! Le esamino prima del workshop e ti aggiorno.\n\nA presto,\nMarco",
+      calendarEvent: null,
+      attachmentSummary: "Presentazione KPI Q4 Nova Energia (1.28 MB).",
+      suggestedContact: null,
+      confidence: 0.89,
+    },
+  },
+];
 
 interface StandByMeContextValue {
   emails: Email[];
@@ -58,27 +134,42 @@ interface StandByMeContextValue {
   tasks: Task[];
   settings: Settings;
   calendarEvents: CalendarEvent[];
-  auditLog: AuditLogEntry[];
   toasts: ToastMessage[];
   isChatOpen: boolean;
-  setIsChatOpen: (open: boolean) => void;
+  setIsChatOpen: React.Dispatch<React.SetStateAction<boolean>>;
   selectedEmailId: string | null;
   setSelectedEmailId: (id: string | null) => void;
+  selectedCalendarDate: string | null;
+  setSelectedCalendarDate: (date: string | null) => void;
   isHydrated: boolean;
 
   approveReply: (emailId: string, replyText: string) => void;
   regenerateReply: (emailId: string, tone: ReplyTone) => void;
   postponeEmail: (emailId: string) => void;
   markNotSpam: (emailId: string) => void;
+  moveEmailToFolder: (emailId: string, folder: string) => void;
+  simulateIncomingEmail: () => void;
+
+  createFolder: (name: string) => void;
+  renameFolder: (oldName: string, newName: string) => void;
+  deleteFolder: (name: string) => void;
+
   confirmCalendarEvent: (eventId: string) => void;
   discardCalendarEvent: (eventId: string) => void;
+  addCalendarEvent: (event: Omit<CalendarEvent, "id">) => void;
+  deleteCalendarEvent: (eventId: string) => void;
+
+  addTask: (task: Omit<Task, "id">) => void;
   toggleTask: (taskId: string) => void;
+  deleteTask: (taskId: string) => void;
+
   addSuggestedContact: (emailId: string) => void;
   toggleContactTier: (contactId: string) => void;
   updateAutonomy: (next: AutonomySettings) => void;
   updatePrivacy: (next: Settings["privacy"]) => void;
+  toggleGoogleCalendar: (accountEmail?: string) => void;
+  syncGoogleCalendar: () => void;
   sendSollecito: (emailId: string, title: string) => void;
-  undoAuditEntry: (auditId: string) => void;
   dismissToast: (toastId: string) => void;
   resetDemo: () => void;
 }
@@ -91,8 +182,7 @@ function createDefaultState(): PersistedState {
   const tasks = structuredClone(initialTasks);
   const settings = structuredClone(initialSettings);
   const calendarEvents = buildInitialCalendarEvents(emails, contacts);
-  const auditLog = buildInitialAuditLog(emails);
-  return { emails, contacts, tasks, settings, calendarEvents, auditLog };
+  return { emails, contacts, tasks, settings, calendarEvents };
 }
 
 export function StandByMeProvider({
@@ -101,38 +191,46 @@ export function StandByMeProvider({
   children: React.ReactNode;
 }) {
   const [state, setState] = useState<PersistedState>(() => createDefaultState());
-  const [undoSnapshots, setUndoSnapshots] = useState<
-    Record<string, UndoSnapshot>
-  >({});
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(true);
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>("e1");
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState<string | null>(
+    "2026-11-26"
+  );
   const [isHydrated, setIsHydrated] = useState(false);
+  const simCounterRef = useRef(0);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as PersistedState;
-        if (parsed.emails && parsed.contacts && parsed.tasks && parsed.settings) {
-          setState(parsed);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setIsChatOpen(false);
+    }
+
+    let cancelled = false;
+    fetch("/api/state", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Partial<PersistedState> | null) => {
+        if (cancelled || !data) return;
+        if (data.emails && data.contacts && data.tasks && data.settings) {
+          setState({
+            emails: data.emails,
+            contacts: data.contacts,
+            tasks: data.tasks,
+            settings: data.settings,
+            calendarEvents:
+              data.calendarEvents ??
+              buildInitialCalendarEvents(data.emails, data.contacts),
+          });
         }
-      }
-    } catch {
-      // Ignora errori di parsing localStorage e usa stato iniziale
-    } finally {
-      setIsHydrated(true);
-    }
-  }, []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setIsHydrated(true);
+      });
 
-  useEffect(() => {
-    if (!isHydrated) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignora errori quota localStorage
-    }
-  }, [state, isHydrated]);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -147,54 +245,22 @@ export function StandByMeProvider({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const pushToast = useCallback(
-    (toast: Omit<ToastMessage, "id">) => {
-      const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      setToasts((prev) => [...prev, { ...toast, id }]);
-      setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 5500);
-    },
-    []
-  );
+  const pushToast = useCallback((toast: Omit<ToastMessage, "id">) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev, { ...toast, id }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 5000);
+  }, []);
 
   const dismissToast = useCallback((toastId: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== toastId));
   }, []);
 
-  const recordAudit = useCallback(
-    (
-      entry: Omit<AuditLogEntry, "id" | "timestamp" | "undone">,
-      snapshot?: UndoSnapshot
-    ): string => {
-      const id = `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const fullEntry: AuditLogEntry = {
-        ...entry,
-        id,
-        timestamp: new Date().toISOString(),
-        undone: false,
-      };
-      if (snapshot) {
-        setUndoSnapshots((prev) => ({ ...prev, [id]: snapshot }));
-      }
-      setState((prev) => ({
-        ...prev,
-        auditLog: [fullEntry, ...prev.auditLog],
-      }));
-      return id;
-    },
-    []
-  );
-
   const approveReply = useCallback(
     (emailId: string, replyText: string) => {
       const target = state.emails.find((e) => e.id === emailId);
       if (!target) return;
-
-      const snapshot: UndoSnapshot = {
-        emailId,
-        prevEmailStatus: target.status,
-      };
 
       setState((prev) => ({
         ...prev,
@@ -209,20 +275,6 @@ export function StandByMeProvider({
         ),
       }));
 
-      const auditId = recordAudit(
-        {
-          actionType: "approve_reply",
-          actor: state.settings.autonomy.autoSendReply ? "ai" : "user",
-          description: `Risposta approvata per "${target.subject}"`,
-          reason: state.settings.autonomy.autoSendReply
-            ? "Invio automatico abilitato nelle impostazioni"
-            : "Approvazione esplicita dell'utente dalla bozza AI",
-          emailId,
-        },
-        snapshot
-      );
-
-      // Sync non bloccante con API Route
       fetch(`/api/drafts/${emailId}/approve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -231,12 +283,11 @@ export function StandByMeProvider({
 
       pushToast({
         title: "Risposta inviata e archiviata",
-        description: `Email "${target.subject}" segnata come gestita.`,
+        description: `"${target.subject}" segnata come gestita.`,
         variant: "success",
-        auditId,
       });
     },
-    [state.emails, state.settings.autonomy.autoSendReply, recordAudit, pushToast]
+    [state.emails, pushToast]
   );
 
   const regenerateReply = useCallback(
@@ -249,8 +300,8 @@ export function StandByMeProvider({
 
       const baseBody =
         tone === "formale"
-          ? `Gentile ${sender?.name ?? "Cliente"},\n\nLa ringrazio per il Suo messaggio relativo a "${target.subject}". Abbiamo preso in carico la richiesta e Le forniremo un riscontro puntuale secondo le tempistiche indicate.\n\nCordiali saluti,\nMarco Bianchi\nProject Manager · CODE PLAY`
-          : `Ciao ${firstName},\n\ngrazie mille per l'aggiornamento! Ci siamo già attivati internamente su "${target.subject}" e ti teniamo aggiornato a stretto giro.\n\nA presto,\nMarco`;
+          ? `Gentile ${firstName},\n\nla ringrazio per la comunicazione in merito a "${target.subject}". Confermo la presa in carico da parte del nostro team e provvederò ad aggiornarla puntualmente secondo le tempistiche concordate.\n\nCordiali saluti,\nMarco Bianchi`
+          : `Ciao ${firstName},\n\ngrazie mille per il messaggio su "${target.subject}"! Ho già preso in carico la richiesta e ti aggiorno a stretto giro con tutti i dettagli.\n\nA presto,\nMarco`;
 
       setState((prev) => ({
         ...prev,
@@ -261,9 +312,15 @@ export function StandByMeProvider({
         ),
       }));
 
+      fetch("/api/emails", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: emailId, suggestedReply: baseBody }),
+      }).catch(() => {});
+
       pushToast({
-        title: `Bozza rigenerata (tono ${tone})`,
-        description: "Puoi modificare il testo prima di approvare.",
+        title: `Bozza rigenerata (${tone})`,
+        description: "Il testo è stato adattato al tono selezionato.",
         variant: "info",
       });
     },
@@ -275,11 +332,6 @@ export function StandByMeProvider({
       const target = state.emails.find((e) => e.id === emailId);
       if (!target) return;
 
-      const snapshot: UndoSnapshot = {
-        emailId,
-        prevEmailStatus: target.status,
-      };
-
       setState((prev) => ({
         ...prev,
         emails: prev.emails.map((e) =>
@@ -287,38 +339,25 @@ export function StandByMeProvider({
         ),
       }));
 
-      const auditId = recordAudit(
-        {
-          actionType: "postpone_email",
-          actor: "user",
-          description: `Email "${target.subject}" posticipata a domani`,
-          reason: "Azione rapida di posticipo dal Daily Briefing",
-          emailId,
-        },
-        snapshot
-      );
+      fetch("/api/emails", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: emailId, status: "posticipata" }),
+      }).catch(() => {});
 
       pushToast({
         title: "Email posticipata",
-        description: "Rimossa dalle priorità immediate.",
+        description: `"${target.subject}" spostata a più tardi.`,
         variant: "info",
-        auditId,
       });
     },
-    [state.emails, recordAudit, pushToast]
+    [state.emails, pushToast]
   );
 
   const markNotSpam = useCallback(
     (emailId: string) => {
       const target = state.emails.find((e) => e.id === emailId);
       if (!target) return;
-
-      const snapshot: UndoSnapshot = {
-        emailId,
-        prevEmailStatus: target.status,
-        prevEmailFolder: target.ai.folder,
-        prevIsSpam: target.ai.isSpam,
-      };
 
       setState((prev) => ({
         ...prev,
@@ -327,48 +366,219 @@ export function StandByMeProvider({
             ? {
                 ...e,
                 status: "da_gestire",
-                ai: {
-                  ...e.ai,
-                  isSpam: false,
-                  folder: "Clienti",
-                  category: "cliente",
-                  flagReason: null,
-                },
+                ai: { ...e.ai, isSpam: false, folder: "Nuovi contatti" },
               }
             : e
         ),
       }));
 
-      const auditId = recordAudit(
-        {
-          actionType: "mark_not_spam",
-          actor: "user",
-          description: `Ripristinata email "${target.subject}" da Spam a Clienti`,
-          reason: "Segnalazione utente: non è spam (regola appresa)",
-          emailId,
-        },
-        snapshot
-      );
+      fetch("/api/emails", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: emailId,
+          status: "da_gestire",
+          isSpam: false,
+          folder: "Nuovi contatti",
+        }),
+      }).catch(() => {});
 
       pushToast({
         title: "Spostata fuori da Spam",
-        description: "L'assistente ha registrato la correzione.",
+        description: `"${target.subject}" spostata in Nuovi contatti.`,
         variant: "success",
-        auditId,
       });
     },
-    [state.emails, recordAudit, pushToast]
+    [state.emails, pushToast]
+  );
+
+  const moveEmailToFolder = useCallback(
+    (emailId: string, folder: string) => {
+      const target = state.emails.find((e) => e.id === emailId);
+      if (!target) return;
+
+      setState((prev) => ({
+        ...prev,
+        emails: prev.emails.map((e) =>
+          e.id === emailId ? { ...e, ai: { ...e.ai, folder } } : e
+        ),
+      }));
+
+      fetch("/api/emails", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: emailId, folder }),
+      }).catch(() => {});
+
+      pushToast({
+        title: "Raggruppamento aggiornato",
+        description: `Email spostata in "${folder}".`,
+        variant: "info",
+      });
+    },
+    [state.emails, pushToast]
+  );
+
+  const simulateIncomingEmail = useCallback(() => {
+    const idx = simCounterRef.current % DEMO_INCOMING_EMAILS.length;
+    simCounterRef.current += 1;
+    const template = DEMO_INCOMING_EMAILS[idx];
+    const newId = `e-live-${Date.now()}`;
+    const folderExists = state.settings.folders.includes(template.ai.folder);
+    const assignedFolder = folderExists
+      ? template.ai.folder
+      : state.settings.folders[0] ?? "Interno";
+
+    const newEmail: Email = {
+      ...structuredClone(template),
+      id: newId,
+      date: new Date().toISOString(),
+      ai: {
+        ...structuredClone(template.ai),
+        folder: assignedFolder,
+      },
+    };
+
+    setState((prev) => ({
+      ...prev,
+      emails: [newEmail, ...prev.emails],
+    }));
+    setSelectedEmailId(newId);
+
+    fetch("/api/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newEmail),
+    }).catch(() => {});
+
+    pushToast({
+      title: "Nuova email ricevuta",
+      description: `${newEmail.subject}`,
+      variant: newEmail.ai.priority === "alta" ? "info" : "success",
+    });
+  }, [state.settings.folders, pushToast]);
+
+  const createFolder = useCallback(
+    (name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed || state.settings.folders.includes(trimmed)) return;
+      const nextFolders = [...state.settings.folders, trimmed];
+
+      setState((prev) => ({
+        ...prev,
+        settings: { ...prev.settings, folders: nextFolders },
+      }));
+
+      fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folders: nextFolders }),
+      }).catch(() => {});
+
+      pushToast({
+        title: "Raggruppamento creato",
+        description: `Nuova categoria "${trimmed}" salvata.`,
+        variant: "success",
+      });
+    },
+    [state.settings.folders, pushToast]
+  );
+
+  const renameFolder = useCallback(
+    (oldName: string, newName: string) => {
+      const trimmed = newName.trim();
+      if (!trimmed || oldName === trimmed || state.settings.folders.includes(trimmed))
+        return;
+
+      const nextFolders = state.settings.folders.map((f) =>
+        f === oldName ? trimmed : f
+      );
+
+      setState((prev) => ({
+        ...prev,
+        settings: { ...prev.settings, folders: nextFolders },
+        emails: prev.emails.map((e) =>
+          e.ai.folder === oldName
+            ? { ...e, ai: { ...e.ai, folder: trimmed } }
+            : e
+        ),
+      }));
+
+      fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folders: nextFolders }),
+      }).catch(() => {});
+
+      fetch("/api/emails", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "rename_folder",
+          oldFolder: oldName,
+          newFolder: trimmed,
+        }),
+      }).catch(() => {});
+
+      pushToast({
+        title: "Raggruppamento rinominato",
+        description: `"${oldName}" → "${trimmed}".`,
+        variant: "info",
+      });
+    },
+    [state.settings.folders, pushToast]
+  );
+
+  const deleteFolder = useCallback(
+    (name: string) => {
+      if (state.settings.folders.length <= 1) return;
+      const nextFolders = state.settings.folders.filter((f) => f !== name);
+      const fallbackFolder = nextFolders[0];
+      const affectedIds = state.emails
+        .filter((e) => e.ai.folder === name)
+        .map((e) => e.id);
+
+      setState((prev) => ({
+        ...prev,
+        settings: { ...prev.settings, folders: nextFolders },
+        emails: prev.emails.map((e) =>
+          e.ai.folder === name
+            ? { ...e, ai: { ...e.ai, folder: fallbackFolder } }
+            : e
+        ),
+      }));
+
+      fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folders: nextFolders }),
+      }).catch(() => {});
+
+      if (affectedIds.length > 0) {
+        fetch("/api/emails", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "rename_folder",
+            oldFolder: name,
+            newFolder: fallbackFolder,
+          }),
+        }).catch(() => {});
+      }
+
+      pushToast({
+        title: "Raggruppamento eliminato",
+        description: `"${name}" rimosso. Eventuali email spostate in "${fallbackFolder}".`,
+        variant: "info",
+      });
+    },
+    [state.settings.folders, state.emails, pushToast]
   );
 
   const confirmCalendarEvent = useCallback(
     (eventId: string) => {
       const target = state.calendarEvents.find((ev) => ev.id === eventId);
       if (!target) return;
-
-      const snapshot: UndoSnapshot = {
-        eventId,
-        prevEventStatus: target.status,
-      };
 
       setState((prev) => ({
         ...prev,
@@ -377,37 +587,25 @@ export function StandByMeProvider({
         ),
       }));
 
-      const auditId = recordAudit(
-        {
-          actionType: "confirm_calendar",
-          actor: state.settings.autonomy.autoAddCalendar ? "ai" : "user",
-          description: `Invito confermato: "${target.title}"`,
-          reason: "Bozza meeting AI approvata e aggiunta al calendario",
-          emailId: target.emailId,
-          eventId,
-        },
-        snapshot
-      );
+      fetch("/api/calendar", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: eventId, status: "confirmed" }),
+      }).catch(() => {});
 
       pushToast({
-        title: "Evento aggiunto al calendario",
-        description: target.title,
+        title: "Meeting confermato in calendario",
+        description: `"${target.title}" aggiunto agli impegni confermati.`,
         variant: "success",
-        auditId,
       });
     },
-    [state.calendarEvents, state.settings.autonomy.autoAddCalendar, recordAudit, pushToast]
+    [state.calendarEvents, pushToast]
   );
 
   const discardCalendarEvent = useCallback(
     (eventId: string) => {
       const target = state.calendarEvents.find((ev) => ev.id === eventId);
       if (!target) return;
-
-      const snapshot: UndoSnapshot = {
-        eventId,
-        prevEventStatus: target.status,
-      };
 
       setState((prev) => ({
         ...prev,
@@ -416,37 +614,101 @@ export function StandByMeProvider({
         ),
       }));
 
-      const auditId = recordAudit(
-        {
-          actionType: "discard_calendar",
-          actor: "user",
-          description: `Bozza invito scartata: "${target.title}"`,
-          reason: "Proposta meeting rifiutata dall'utente",
-          emailId: target.emailId,
-          eventId,
-        },
-        snapshot
-      );
+      fetch("/api/calendar", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: eventId, status: "discarded" }),
+      }).catch(() => {});
 
       pushToast({
         title: "Bozza invito scartata",
+        description: `"${target.title}" rimossa dalle proposte.`,
         variant: "info",
-        auditId,
       });
     },
-    [state.calendarEvents, recordAudit, pushToast]
+    [state.calendarEvents, pushToast]
+  );
+
+  const addCalendarEvent = useCallback(
+    (event: Omit<CalendarEvent, "id">) => {
+      const newEvent: CalendarEvent = {
+        ...event,
+        id: `cal-${Date.now()}`,
+      };
+      setState((prev) => ({
+        ...prev,
+        calendarEvents: [...prev.calendarEvents, newEvent],
+      }));
+
+      fetch("/api/calendar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newEvent),
+      }).catch(() => {});
+
+      pushToast({
+        title: "Evento aggiunto",
+        description: `"${newEvent.title}" salvato in calendario.`,
+        variant: "success",
+      });
+    },
+    [pushToast]
+  );
+
+  const deleteCalendarEvent = useCallback(
+    (eventId: string) => {
+      const target = state.calendarEvents.find((ev) => ev.id === eventId);
+      setState((prev) => ({
+        ...prev,
+        calendarEvents: prev.calendarEvents.filter((ev) => ev.id !== eventId),
+      }));
+
+      fetch(`/api/calendar?id=${encodeURIComponent(eventId)}`, {
+        method: "DELETE",
+      }).catch(() => {});
+
+      if (target) {
+        pushToast({
+          title: "Evento eliminato",
+          description: `"${target.title}" rimosso dal calendario.`,
+          variant: "info",
+        });
+      }
+    },
+    [state.calendarEvents, pushToast]
+  );
+
+  const addTask = useCallback(
+    (task: Omit<Task, "id">) => {
+      const newTask: Task = {
+        ...task,
+        id: `t-${Date.now()}`,
+      };
+      setState((prev) => ({
+        ...prev,
+        tasks: [newTask, ...prev.tasks],
+      }));
+
+      fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newTask),
+      }).catch(() => {});
+
+      pushToast({
+        title: "Task aggiunto",
+        description: `"${newTask.title}" salvato.`,
+        variant: "success",
+      });
+    },
+    [pushToast]
   );
 
   const toggleTask = useCallback(
     (taskId: string) => {
       const target = state.tasks.find((t) => t.id === taskId);
       if (!target) return;
-
       const nextDone = !target.done;
-      const snapshot: UndoSnapshot = {
-        taskId,
-        prevTaskDone: target.done,
-      };
 
       setState((prev) => ({
         ...prev,
@@ -461,41 +723,51 @@ export function StandByMeProvider({
         body: JSON.stringify({ id: taskId, done: nextDone }),
       }).catch(() => {});
 
-      const auditId = recordAudit(
-        {
-          actionType: "toggle_task",
-          actor: "user",
-          description: `Task ${nextDone ? "completato" : "riaperto"}: "${target.title}"`,
-          reason: "Aggiornamento manuale checklist",
-          taskId,
-          emailId: target.emailId,
-        },
-        snapshot
-      );
-
       pushToast({
         title: nextDone ? "Task completato" : "Task riaperto",
         description: target.title,
-        variant: nextDone ? "success" : "info",
-        auditId,
+        variant: "success",
       });
     },
-    [state.tasks, recordAudit, pushToast]
+    [state.tasks, pushToast]
+  );
+
+  const deleteTask = useCallback(
+    (taskId: string) => {
+      const target = state.tasks.find((t) => t.id === taskId);
+      setState((prev) => ({
+        ...prev,
+        tasks: prev.tasks.filter((t) => t.id !== taskId),
+      }));
+
+      fetch(`/api/tasks?id=${encodeURIComponent(taskId)}`, {
+        method: "DELETE",
+      }).catch(() => {});
+
+      if (target) {
+        pushToast({
+          title: "Task eliminato",
+          description: target.title,
+          variant: "info",
+        });
+      }
+    },
+    [state.tasks, pushToast]
   );
 
   const addSuggestedContact = useCallback(
     (emailId: string) => {
-      const email = state.emails.find((e) => e.id === emailId);
-      const suggested = email?.ai.suggestedContact;
-      if (!email || !suggested) return;
+      const target = state.emails.find((e) => e.id === emailId);
+      const suggested = target?.ai.suggestedContact;
+      if (!target || !suggested) return;
 
-      const newId = `c-${Date.now()}`;
+      const newContactId = `c-${Date.now()}`;
       const newContact: Contact = {
-        id: newId,
+        id: newContactId,
         name: suggested.name,
         email: suggested.email,
-        company: suggested.company,
         type: suggested.type,
+        company: suggested.company,
         tier: "standard",
       };
 
@@ -506,51 +778,53 @@ export function StandByMeProvider({
           e.id === emailId
             ? {
                 ...e,
-                fromId: newId,
+                fromId: newContactId,
                 ai: { ...e.ai, suggestedContact: null },
               }
             : e
         ),
       }));
 
-      const auditId = recordAudit(
-        {
-          actionType: "add_contact",
-          actor: "user",
-          description: `Aggiunto contatto in rubrica: ${suggested.name} (${suggested.company})`,
-          reason: "Contatto estratto automaticamente dall'AI e confermato",
-          emailId,
-        },
-        { addedContactId: newId, emailId }
-      );
+      fetch("/api/contacts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newContact),
+      }).catch(() => {});
 
       pushToast({
-        title: "Contatto aggiunto in rubrica",
-        description: `${suggested.name} · ${suggested.company}`,
+        title: "Contatto salvato in rubrica",
+        description: `${suggested.name} (${suggested.company}) aggiunto.`,
         variant: "success",
-        auditId,
       });
     },
-    [state.emails, recordAudit, pushToast]
+    [state.emails, pushToast]
   );
 
   const toggleContactTier = useCallback(
     (contactId: string) => {
+      const target = state.contacts.find((c) => c.id === contactId);
+      if (!target) return;
+      const nextTier: ContactTier = target.tier === "vip" ? "standard" : "vip";
+
       setState((prev) => ({
         ...prev,
-        contacts: prev.contacts.map((c) => {
-          if (c.id !== contactId) return c;
-          const nextTier: ContactTier = c.tier === "vip" ? "standard" : "vip";
-          return { ...c, tier: nextTier };
-        }),
+        contacts: prev.contacts.map((c) =>
+          c.id === contactId ? { ...c, tier: nextTier } : c
+        ),
       }));
+
+      fetch("/api/contacts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: contactId, tier: nextTier }),
+      }).catch(() => {});
+
       pushToast({
-        title: "Stato VIP aggiornato",
-        description: "Le regole di priorità terranno conto della modifica.",
+        title: `${target.name} impostato come ${nextTier.toUpperCase()}`,
         variant: "info",
       });
     },
-    [pushToast]
+    [state.contacts, pushToast]
   );
 
   const updateAutonomy = useCallback(
@@ -566,14 +840,12 @@ export function StandByMeProvider({
         body: JSON.stringify(next),
       }).catch(() => {});
 
-      recordAudit({
-        actionType: "autonomy_change",
-        actor: "user",
-        description: `Aggiornati limiti di autonomia (soglia confidenza ${Math.round(next.minConfidenceForAutoAction * 100)}%)`,
-        reason: "Configurazione manuale pannello Autonomia",
+      pushToast({
+        title: "Livelli di autonomia aggiornati",
+        variant: "success",
       });
     },
-    [recordAudit]
+    [pushToast]
   );
 
   const updatePrivacy = useCallback((next: Settings["privacy"]) => {
@@ -581,120 +853,107 @@ export function StandByMeProvider({
       ...prev,
       settings: { ...prev.settings, privacy: next },
     }));
+
+    fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ privacy: next }),
+    }).catch(() => {});
   }, []);
+
+  const toggleGoogleCalendar = useCallback(
+    (accountEmail?: string) => {
+      const isConnected = Boolean(state.settings.googleCalendar?.connected);
+      const nextGoogle = isConnected
+        ? { connected: false, accountEmail: null, lastSyncedAt: null }
+        : {
+            connected: true,
+            accountEmail: accountEmail ?? "marco.bianchi@codeplay.it",
+            lastSyncedAt: new Date().toISOString(),
+          };
+
+      setState((prev) => ({
+        ...prev,
+        settings: { ...prev.settings, googleCalendar: nextGoogle },
+      }));
+
+      fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ googleCalendar: nextGoogle }),
+      }).catch(() => {});
+
+      pushToast({
+        title: nextGoogle.connected
+          ? "Google Calendar collegato"
+          : "Google Calendar scollegato",
+        description: nextGoogle.connected
+          ? `Account ${nextGoogle.accountEmail} sincronizzato.`
+          : "Sincronizzazione esterna disattivata.",
+        variant: nextGoogle.connected ? "success" : "info",
+      });
+    },
+    [state.settings.googleCalendar?.connected, pushToast]
+  );
+
+  const syncGoogleCalendar = useCallback(() => {
+    const current = state.settings.googleCalendar;
+    if (!current?.connected) return;
+    const nextGoogle = { ...current, lastSyncedAt: new Date().toISOString() };
+
+    setState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, googleCalendar: nextGoogle },
+    }));
+
+    fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ googleCalendar: nextGoogle }),
+    }).catch(() => {});
+
+    pushToast({
+      title: "Calendario sincronizzato",
+      description: "Eventi aggiornati con Google Calendar.",
+      variant: "success",
+    });
+  }, [state.settings.googleCalendar, pushToast]);
 
   const sendSollecito = useCallback(
     (emailId: string, title: string) => {
-      const auditId = recordAudit({
-        actionType: "sollecito",
-        actor: "user",
-        description: `Sollecito inviato per "${title}"`,
-        reason: "Scadenza superata o imminente rilevata nel Daily Briefing",
-        emailId,
-      });
       pushToast({
-        title: "Sollecito inviato",
-        description: `Promemoria registrato per "${title}"`,
+        title: "Sollecito preparato e inviato",
+        description: `Promemoria inviato per "${title}".`,
         variant: "success",
-        auditId,
       });
+      void emailId;
     },
-    [recordAudit, pushToast]
-  );
-
-  const undoAuditEntry = useCallback(
-    (auditId: string) => {
-      const entry = state.auditLog.find((a) => a.id === auditId);
-      if (!entry || entry.undone) return;
-
-      const snap = undoSnapshots[auditId];
-
-      setState((prev) => {
-        let emails = prev.emails;
-        let tasks = prev.tasks;
-        let calendarEvents = prev.calendarEvents;
-        let contacts = prev.contacts;
-
-        // Ripristino per azioni iniziali pre-popolate o snapshot
-        if (entry.actionType === "archive_newsletter" && entry.emailId) {
-          emails = emails.map((e) =>
-            e.id === entry.emailId
-              ? { ...e, status: "da_gestire" }
-              : e
-          );
-        } else if (entry.actionType === "move_spam" && entry.emailId) {
-          emails = emails.map((e) =>
-            e.id === entry.emailId
-              ? {
-                  ...e,
-                  status: "da_gestire",
-                  ai: { ...e.ai, isSpam: false, folder: "Clienti" },
-                }
-              : e
-          );
-        } else if (snap) {
-          if (snap.emailId && snap.prevEmailStatus) {
-            emails = emails.map((e) =>
-              e.id === snap.emailId
-                ? {
-                    ...e,
-                    status: snap.prevEmailStatus!,
-                    ai: {
-                      ...e.ai,
-                      folder: snap.prevEmailFolder ?? e.ai.folder,
-                      isSpam: snap.prevIsSpam ?? e.ai.isSpam,
-                    },
-                  }
-                : e
-            );
-          }
-          if (snap.taskId && typeof snap.prevTaskDone === "boolean") {
-            tasks = tasks.map((t) =>
-              t.id === snap.taskId ? { ...t, done: snap.prevTaskDone! } : t
-            );
-          }
-          if (snap.eventId && snap.prevEventStatus) {
-            calendarEvents = calendarEvents.map((ev) =>
-              ev.id === snap.eventId
-                ? { ...ev, status: snap.prevEventStatus! }
-                : ev
-            );
-          }
-          if (snap.addedContactId) {
-            contacts = contacts.filter((c) => c.id !== snap.addedContactId);
-          }
-        }
-
-        return {
-          ...prev,
-          emails,
-          tasks,
-          calendarEvents,
-          contacts,
-          auditLog: prev.auditLog.map((a) =>
-            a.id === auditId ? { ...a, undone: true } : a
-          ),
-        };
-      });
-
-      pushToast({
-        title: "Azione annullata",
-        description: entry.description,
-        variant: "info",
-      });
-    },
-    [state.auditLog, undoSnapshots, pushToast]
+    [pushToast]
   );
 
   const resetDemo = useCallback(() => {
-    const fresh = createDefaultState();
-    setState(fresh);
-    setUndoSnapshots({});
+    fetch("/api/state", { method: "POST" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.emails) {
+          setState({
+            emails: data.emails,
+            contacts: data.contacts,
+            tasks: data.tasks,
+            settings: data.settings,
+            calendarEvents: data.calendarEvents,
+          });
+        } else {
+          setState(createDefaultState());
+        }
+      })
+      .catch(() => setState(createDefaultState()));
+
     setSelectedEmailId("e1");
-    localStorage.removeItem(STORAGE_KEY);
+    setSelectedCalendarDate("2026-11-26");
     pushToast({
-      title: "Demo ripristinata",
-      description: "Tutti i dati sono tornati allo stato iniziale del dataset.",
+      title: "Dati demo ripristinati",
+      description: "I file JSON locali sono stati riportati allo stato iniziale.",
       variant: "info",
     });
   }, [pushToast]);
@@ -707,26 +966,37 @@ export function StandByMeProvider({
         tasks: state.tasks,
         settings: state.settings,
         calendarEvents: state.calendarEvents,
-        auditLog: state.auditLog,
         toasts,
         isChatOpen,
         setIsChatOpen,
         selectedEmailId,
         setSelectedEmailId,
+        selectedCalendarDate,
+        setSelectedCalendarDate,
         isHydrated,
         approveReply,
         regenerateReply,
         postponeEmail,
         markNotSpam,
+        moveEmailToFolder,
+        simulateIncomingEmail,
+        createFolder,
+        renameFolder,
+        deleteFolder,
         confirmCalendarEvent,
         discardCalendarEvent,
+        addCalendarEvent,
+        deleteCalendarEvent,
+        addTask,
         toggleTask,
+        deleteTask,
         addSuggestedContact,
         toggleContactTier,
         updateAutonomy,
         updatePrivacy,
+        toggleGoogleCalendar,
+        syncGoogleCalendar,
         sendSollecito,
-        undoAuditEntry,
         dismissToast,
         resetDemo,
       }}
@@ -739,7 +1009,7 @@ export function StandByMeProvider({
 export function useStandByMe() {
   const ctx = useContext(StandByMeContext);
   if (!ctx) {
-    throw new Error("useStandByMe deve essere usato dentro StandByMeProvider");
+    throw new Error("useStandByMe must be used inside StandByMeProvider");
   }
   return ctx;
 }

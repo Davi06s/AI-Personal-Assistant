@@ -42,5 +42,10 @@
     "dataRegion": "eu-south-1",
     "retentionDays": 30,
     "sendAttachmentsToAI": true
+  },
+  "googleCalendar": {
+    "connected": false,
+    "accountEmail": null,
+    "lastSyncedAt": null
   }
 }

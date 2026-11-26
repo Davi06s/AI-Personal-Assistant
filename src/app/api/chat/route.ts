@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { generateLocalChatResponse } from "@/lib/ai-fallback";
-import {
-  initialContacts,
-  initialEmails,
-  initialSettings,
-  initialTasks,
-} from "@/lib/data";
+import { readFullState } from "@/lib/db";
 
 const chatRequestSchema = z.object({
   message: z.string().min(1),
@@ -14,6 +9,14 @@ const chatRequestSchema = z.object({
   tasks: z.array(z.any()).optional(),
   contacts: z.array(z.any()).optional(),
   settings: z.any().optional(),
+  activeContext: z
+    .object({
+      route: z.string(),
+      screenName: z.string(),
+      selectedEmailId: z.string().nullable().optional(),
+      selectedDate: z.string().nullable().optional(),
+    })
+    .optional(),
 });
 
 const llmChatOutputSchema = z.object({
@@ -33,15 +36,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const emails = parsed.data.emails ?? initialEmails;
-    const tasks = parsed.data.tasks ?? initialTasks;
-    const contacts = parsed.data.contacts ?? initialContacts;
-    const settings = parsed.data.settings ?? initialSettings;
+    const db = await readFullState();
+    const emails = parsed.data.emails ?? db.emails;
+    const tasks = parsed.data.tasks ?? db.tasks;
+    const contacts = parsed.data.contacts ?? db.contacts;
+    const settings = parsed.data.settings ?? db.settings;
+    const activeContext = parsed.data.activeContext;
 
     const apiKey = process.env.LLM_API_KEY;
     if (apiKey) {
       try {
-        const contextSummary = emails.map((e: (typeof initialEmails)[number]) => ({
+        const contextSummary = emails.map((e: (typeof db.emails)[number]) => ({
           id: e.id,
           from: e.from,
           subject: e.subject,
@@ -50,6 +55,10 @@ export async function POST(req: NextRequest) {
           summary: e.ai?.summary,
           deadlines: e.ai?.deadlines,
         }));
+
+        const screenInfo = activeContext
+          ? `Schermata attiva: ${activeContext.screenName} (${activeContext.route})${activeContext.selectedEmailId ? `, Email selezionata: ${activeContext.selectedEmailId}` : ""}${activeContext.selectedDate ? `, Data selezionata: ${activeContext.selectedDate}` : ""}.`
+          : "";
 
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
@@ -61,7 +70,7 @@ export async function POST(req: NextRequest) {
                 {
                   parts: [
                     {
-                      text: `Sei Stand By Me, l'assistente AI personale di Marco Bianchi (CODE PLAY). Rispondi in italiano chiaro e conciso usando SOLO i dati forniti. Restituisci JSON {"reply": string, "citedEmailIds": string[], "citedTaskIds": string[]}.\nOggi: ${settings.demoToday}\nEmail: ${JSON.stringify(contextSummary)}\nTask: ${JSON.stringify(tasks)}\nDomanda utente: ${parsed.data.message}`,
+                      text: `Sei Stand By Me, l'assistente AI personale di Marco Bianchi (CODE PLAY). Rispondi in italiano chiaro e conciso usando SOLO i dati forniti. Restituisci JSON {"reply": string, "citedEmailIds": string[], "citedTaskIds": string[]}.\nOggi: ${settings.demoToday}\n${screenInfo}\nEmail: ${JSON.stringify(contextSummary)}\nTask: ${JSON.stringify(tasks)}\nDomanda utente: ${parsed.data.message}`,
                     },
                   ],
                 },

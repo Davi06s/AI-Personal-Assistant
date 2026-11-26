@@ -102,6 +102,12 @@ export interface AutonomySettings {
   minConfidenceForAutoAction: number;
 }
 
+export interface GoogleCalendarIntegration {
+  connected: boolean;
+  accountEmail: string | null;
+  lastSyncedAt: string | null;
+}
+
 export interface Settings {
   mailboxOwnerId: string;
   demoToday: string;
@@ -121,6 +127,7 @@ export interface Settings {
     retentionDays: number;
     sendAttachmentsToAI: boolean;
   };
+  googleCalendar?: GoogleCalendarIntegration;
 }
 
 export interface CalendarEvent {
@@ -134,38 +141,18 @@ export interface CalendarEvent {
   location?: string;
 }
 
-export type AuditActionType =
-  | "archive_newsletter"
-  | "move_spam"
-  | "approve_reply"
-  | "confirm_calendar"
-  | "discard_calendar"
-  | "postpone_email"
-  | "mark_not_spam"
-  | "add_contact"
-  | "toggle_task"
-  | "autonomy_change"
-  | "sollecito";
-
-export interface AuditLogEntry {
-  id: string;
-  timestamp: string;
-  actionType: AuditActionType;
-  actor: "ai" | "user";
-  description: string;
-  reason: string;
-  emailId?: string;
-  taskId?: string;
-  eventId?: string;
-  undone: boolean;
-}
-
 export interface ToastMessage {
   id: string;
   title: string;
   description?: string;
   variant: "success" | "info" | "warning" | "error";
-  auditId?: string;
+}
+
+export interface ActiveScreenContext {
+  route: string;
+  screenName: string;
+  selectedEmailId?: string | null;
+  selectedDate?: string | null;
 }
 
 export interface ChatMessage {

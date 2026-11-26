@@ -1,14 +1,145 @@
 [
   {
+    "fromId": "c2",
+    "from": "laura.ferrari@acmebank.it",
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
+    "subject": "URGENTE: Firma addendum SLA entro le 17:00",
+    "body": "Ciao Marco,\nil team legale di Acme Bank ha appena approvato l'addendum SLA per il go-live di venerdì. Ci serve la tua controfirma entro le 17:00 di oggi per sbloccare il rilascio in produzione.\n\nGrazie,\nLaura",
+    "attachments": [
+      {
+        "name": "Addendum_SLA_AcmeBank_v2.pdf",
+        "type": "pdf",
+        "sizeKb": 420
+      }
+    ],
+    "status": "da_gestire",
+    "ai": {
+      "category": "cliente",
+      "folder": "Clienti VIP",
+      "isSpam": false,
+      "isNewsletter": false,
+      "priority": "alta",
+      "priorityReason": "Cliente VIP + scadenza odierna entro le 17:00",
+      "flagReason": null,
+      "summary": "Acme Bank richiede la controfirma dell'addendum SLA entro le 17:00 per sbloccare il rilascio.",
+      "deadlines": [
+        {
+          "date": "2026-11-26",
+          "description": "Controfirma addendum SLA Acme Bank"
+        }
+      ],
+      "taskIds": [],
+      "suggestedReply": "Ciao Laura,\n\nperfetto, verifico subito l'addendum SLA e ti invio il documento controfirmato prima delle 17:00.\n\nUn saluto,\nMarco",
+      "calendarEvent": null,
+      "attachmentSummary": "Addendum SLA v2 (420 KB) pronto per firma digitale.",
+      "suggestedContact": null,
+      "confidence": 0.96
+    },
+    "id": "e-live-1795693699695",
+    "date": "2026-11-26T11:48:19.695Z"
+  },
+  {
+    "fromId": "c2",
+    "from": "laura.ferrari@acmebank.it",
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
+    "subject": "URGENTE: Firma addendum SLA entro le 17:00",
+    "body": "Ciao Marco,\nil team legale di Acme Bank ha appena approvato l'addendum SLA per il go-live di venerdì. Ci serve la tua controfirma entro le 17:00 di oggi per sbloccare il rilascio in produzione.\n\nGrazie,\nLaura",
+    "attachments": [
+      {
+        "name": "Addendum_SLA_AcmeBank_v2.pdf",
+        "type": "pdf",
+        "sizeKb": 420
+      }
+    ],
+    "status": "da_gestire",
+    "ai": {
+      "category": "cliente",
+      "folder": "Clienti VIP",
+      "isSpam": false,
+      "isNewsletter": false,
+      "priority": "alta",
+      "priorityReason": "Cliente VIP + scadenza odierna entro le 17:00",
+      "flagReason": null,
+      "summary": "Acme Bank richiede la controfirma dell'addendum SLA entro le 17:00 per sbloccare il rilascio.",
+      "deadlines": [
+        {
+          "date": "2026-11-26",
+          "description": "Controfirma addendum SLA Acme Bank"
+        }
+      ],
+      "taskIds": [],
+      "suggestedReply": "Ciao Laura,\n\nperfetto, verifico subito l'addendum SLA e ti invio il documento controfirmato prima delle 17:00.\n\nUn saluto,\nMarco",
+      "calendarEvent": null,
+      "attachmentSummary": "Addendum SLA v2 (420 KB) pronto per firma digitale.",
+      "suggestedContact": null,
+      "confidence": 0.96
+    },
+    "id": "e-live-1795693662126",
+    "date": "2026-11-26T11:47:42.126Z"
+  },
+  {
+    "fromId": "c2",
+    "from": "laura.ferrari@acmebank.it",
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
+    "subject": "URGENTE: Firma addendum SLA entro le 17:00",
+    "body": "Ciao Marco,\nil team legale di Acme Bank ha appena approvato l'addendum SLA per il go-live di venerdì. Ci serve la tua controfirma entro le 17:00 di oggi per sbloccare il rilascio in produzione.\n\nGrazie,\nLaura",
+    "attachments": [
+      {
+        "name": "Addendum_SLA_AcmeBank_v2.pdf",
+        "type": "pdf",
+        "sizeKb": 420
+      }
+    ],
+    "status": "da_gestire",
+    "ai": {
+      "category": "cliente",
+      "folder": "Clienti VIP",
+      "isSpam": false,
+      "isNewsletter": false,
+      "priority": "alta",
+      "priorityReason": "Cliente VIP + scadenza odierna entro le 17:00",
+      "flagReason": null,
+      "summary": "Acme Bank richiede la controfirma dell'addendum SLA entro le 17:00 per sbloccare il rilascio.",
+      "deadlines": [
+        {
+          "date": "2026-11-26",
+          "description": "Controfirma addendum SLA Acme Bank"
+        }
+      ],
+      "taskIds": [],
+      "suggestedReply": "Ciao Laura,\n\nperfetto, verifico subito l'addendum SLA e ti invio il documento controfirmato prima delle 17:00.\n\nUn saluto,\nMarco",
+      "calendarEvent": null,
+      "attachmentSummary": "Addendum SLA v2 (420 KB) pronto per firma digitale.",
+      "suggestedContact": null,
+      "confidence": 0.96
+    },
+    "id": "e-live-1795693652759",
+    "date": "2026-11-26T11:47:32.759Z"
+  },
+  {
     "id": "e1",
     "userId": "u1",
     "fromId": "c5",
     "from": "l.ferri@acmebank.it",
-    "to": ["marco.bianchi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
     "date": "2026-11-26T08:42:00",
     "subject": "Urgente: revisione contratto entro venerdì",
     "body": "Ciao Marco, ti allego la bozza del contratto per il rinnovo. Avremmo bisogno delle vostre osservazioni entro venerdì 28. Sara può verificare la parte tecnica sugli SLA? Se per voi va bene, ci sentiamo lunedì alle 10 per chiudere. Grazie, Luca",
-    "attachments": [{ "name": "contratto_rinnovo_v2.pdf", "type": "pdf", "sizeKb": 340 }],
+    "attachments": [
+      {
+        "name": "contratto_rinnovo_v2.pdf",
+        "type": "pdf",
+        "sizeKb": 340
+      }
+    ],
     "ai": {
       "category": "cliente",
       "folder": "Clienti VIP",
@@ -18,18 +149,45 @@
       "priorityReason": "Cliente VIP, scadenza tra 2 giorni",
       "priorityScore": 90,
       "priorityFactors": [
-        { "factor": "Cliente VIP", "points": 35 },
-        { "factor": "Scadenza entro 2 giorni", "points": 20 },
-        { "factor": "Parole di urgenza", "points": 10 },
-        { "factor": "Richiesta di azione", "points": 10 },
-        { "factor": "Valutazione AI: rinnovo contrattuale con cliente strategico", "points": 15 }
+        {
+          "factor": "Cliente VIP",
+          "points": 35
+        },
+        {
+          "factor": "Scadenza entro 2 giorni",
+          "points": 20
+        },
+        {
+          "factor": "Parole di urgenza",
+          "points": 10
+        },
+        {
+          "factor": "Richiesta di azione",
+          "points": 10
+        },
+        {
+          "factor": "Valutazione AI: rinnovo contrattuale con cliente strategico",
+          "points": 15
+        }
       ],
       "flagReason": null,
       "summary": "Acme Bank chiede osservazioni sulla bozza di rinnovo del contratto entro venerdì 28 e propone una call lunedì alle 10.",
-      "deadlines": [{ "date": "2026-11-28", "description": "Osservazioni sul contratto di rinnovo" }],
-      "taskIds": ["t1", "t2"],
+      "deadlines": [
+        {
+          "date": "2026-11-28",
+          "description": "Osservazioni sul contratto di rinnovo"
+        }
+      ],
+      "taskIds": [
+        "t1",
+        "t2"
+      ],
       "suggestedReply": "Ciao Luca, grazie per la bozza. Sara verificherà la parte sugli SLA e ti invieremo le nostre osservazioni entro venerdì. Lunedì alle 10 va benissimo, ti mando l'invito. A presto, Marco",
-      "calendarEvent": { "title": "Call rinnovo contratto Acme Bank", "start": "2026-11-30T10:00:00", "durationMinutes": 30 },
+      "calendarEvent": {
+        "title": "Call rinnovo contratto Acme Bank",
+        "start": "2026-11-30T10:00:00",
+        "durationMinutes": 30
+      },
       "attachmentSummary": "Bozza di contratto di rinnovo di 12 pagine: durata 24 mesi, SLA con disponibilità del 99,5%, penali all'articolo 9 e clausola di riservatezza all'articolo 7.",
       "suggestedContact": null,
       "confidence": 0.93
@@ -41,7 +199,10 @@
     "userId": "u1",
     "fromId": "c6",
     "from": "e.marino@novaenergia.it",
-    "to": ["marco.bianchi@codeplay.it", "sara.verdi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it",
+      "sara.verdi@codeplay.it"
+    ],
     "date": "2026-11-26T09:15:00",
     "subject": "Errore nel portale clienti: impossibile scaricare le fatture",
     "body": "Buongiorno, da stamattina i nostri utenti non riescono a scaricare le fatture dal portale: compare un errore 500. È un problema bloccante per il nostro servizio clienti, vi chiediamo un intervento entro oggi. Elena Marino",
@@ -55,16 +216,39 @@
       "priorityReason": "Cliente VIP, problema bloccante da risolvere oggi",
       "priorityScore": 100,
       "priorityFactors": [
-        { "factor": "Cliente VIP", "points": 35 },
-        { "factor": "Scadenza oggi", "points": 25 },
-        { "factor": "Parole di urgenza", "points": 10 },
-        { "factor": "Richiesta di azione", "points": 10 },
-        { "factor": "Valutazione AI: problema bloccante in produzione", "points": 20 }
+        {
+          "factor": "Cliente VIP",
+          "points": 35
+        },
+        {
+          "factor": "Scadenza oggi",
+          "points": 25
+        },
+        {
+          "factor": "Parole di urgenza",
+          "points": 10
+        },
+        {
+          "factor": "Richiesta di azione",
+          "points": 10
+        },
+        {
+          "factor": "Valutazione AI: problema bloccante in produzione",
+          "points": 20
+        }
       ],
       "flagReason": null,
       "summary": "Nova Energia segnala un errore 500 nel download delle fatture dal portale e chiede la risoluzione entro oggi.",
-      "deadlines": [{ "date": "2026-11-26", "description": "Risoluzione dell'errore sul portale" }],
-      "taskIds": ["t3", "t9"],
+      "deadlines": [
+        {
+          "date": "2026-11-26",
+          "description": "Risoluzione dell'errore sul portale"
+        }
+      ],
+      "taskIds": [
+        "t3",
+        "t9"
+      ],
       "suggestedReply": "Buongiorno Elena, grazie della segnalazione. Abbiamo preso in carico il problema e Sara sta già analizzando l'errore. Chiara vi aggiornerà entro le 14 sullo stato dell'intervento. Cordiali saluti, Marco",
       "calendarEvent": null,
       "attachmentSummary": null,
@@ -78,11 +262,20 @@
     "userId": "u1",
     "fromId": "c5",
     "from": "l.ferri@acmebank.it",
-    "to": ["marco.bianchi@codeplay.it", "paolo.greco@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it",
+      "paolo.greco@codeplay.it"
+    ],
     "date": "2026-11-25T16:30:00",
     "subject": "Richiesta preventivo: modulo di reportistica",
     "body": "Ciao Marco e Paolo, vi allego i requisiti per il nuovo modulo di reportistica di cui abbiamo parlato. Riuscite a mandarci un preventivo entro giovedì 3 dicembre? Luca",
-    "attachments": [{ "name": "requisiti_reportistica.docx", "type": "docx", "sizeKb": 85 }],
+    "attachments": [
+      {
+        "name": "requisiti_reportistica.docx",
+        "type": "docx",
+        "sizeKb": 85
+      }
+    ],
     "ai": {
       "category": "cliente",
       "folder": "Clienti VIP",
@@ -92,16 +285,38 @@
       "priorityReason": "Cliente VIP, opportunità commerciale",
       "priorityScore": 80,
       "priorityFactors": [
-        { "factor": "Cliente VIP", "points": 35 },
-        { "factor": "Scadenza entro 7 giorni", "points": 10 },
-        { "factor": "Parole di urgenza", "points": 10 },
-        { "factor": "Richiesta di azione", "points": 10 },
-        { "factor": "Valutazione AI: opportunità commerciale", "points": 15 }
+        {
+          "factor": "Cliente VIP",
+          "points": 35
+        },
+        {
+          "factor": "Scadenza entro 7 giorni",
+          "points": 10
+        },
+        {
+          "factor": "Parole di urgenza",
+          "points": 10
+        },
+        {
+          "factor": "Richiesta di azione",
+          "points": 10
+        },
+        {
+          "factor": "Valutazione AI: opportunità commerciale",
+          "points": 15
+        }
       ],
       "flagReason": null,
       "summary": "Acme Bank chiede un preventivo per un nuovo modulo di reportistica entro il 3 dicembre.",
-      "deadlines": [{ "date": "2026-12-03", "description": "Invio del preventivo" }],
-      "taskIds": ["t4"],
+      "deadlines": [
+        {
+          "date": "2026-12-03",
+          "description": "Invio del preventivo"
+        }
+      ],
+      "taskIds": [
+        "t4"
+      ],
       "suggestedReply": "Ciao Luca, grazie per i requisiti. Paolo preparerà il preventivo e te lo invieremo entro giovedì 3 dicembre. Marco",
       "calendarEvent": null,
       "attachmentSummary": "Requisiti per un modulo di reportistica: 8 report mensili, esportazione in Excel e PDF, accesso per 3 profili utente, integrazione con il data warehouse esistente.",
@@ -115,7 +330,9 @@
     "userId": "u1",
     "fromId": "c7",
     "from": "anna.conti@retailplus.it",
-    "to": ["marco.bianchi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
     "date": "2026-11-25T11:20:00",
     "subject": "Stato avanzamento del progetto",
     "body": "Ciao Marco, possiamo fare un punto sullo stato di avanzamento mercoledì 2 dicembre alle 15? Se riesci, mandaci le slide il giorno prima così le guardiamo in anticipo. Grazie, Anna",
@@ -129,17 +346,41 @@
       "priorityReason": "Cliente standard, richiesta di incontro",
       "priorityScore": 45,
       "priorityFactors": [
-        { "factor": "Cliente standard", "points": 20 },
-        { "factor": "Scadenza entro 7 giorni", "points": 10 },
-        { "factor": "Richiesta di azione", "points": 10 },
-        { "factor": "Valutazione AI: richiesta di routine", "points": 5 }
+        {
+          "factor": "Cliente standard",
+          "points": 20
+        },
+        {
+          "factor": "Scadenza entro 7 giorni",
+          "points": 10
+        },
+        {
+          "factor": "Richiesta di azione",
+          "points": 10
+        },
+        {
+          "factor": "Valutazione AI: richiesta di routine",
+          "points": 5
+        }
       ],
       "flagReason": null,
       "summary": "RetailPlus propone una riunione di avanzamento il 2 dicembre alle 15 e chiede le slide il giorno prima.",
-      "deadlines": [{ "date": "2026-12-01", "description": "Invio slide di avanzamento" }],
-      "taskIds": ["t5", "t8"],
+      "deadlines": [
+        {
+          "date": "2026-12-01",
+          "description": "Invio slide di avanzamento"
+        }
+      ],
+      "taskIds": [
+        "t5",
+        "t8"
+      ],
       "suggestedReply": "Ciao Anna, mercoledì 2 dicembre alle 15 va bene. Ti invio le slide entro martedì. A presto, Marco",
-      "calendarEvent": { "title": "Stato avanzamento RetailPlus", "start": "2026-12-02T15:00:00", "durationMinutes": 60 },
+      "calendarEvent": {
+        "title": "Stato avanzamento RetailPlus",
+        "start": "2026-12-02T15:00:00",
+        "durationMinutes": 60
+      },
       "attachmentSummary": null,
       "suggestedContact": null,
       "confidence": 0.91
@@ -151,11 +392,20 @@
     "userId": "u1",
     "fromId": "c8",
     "from": "d.costa@logitrans.it",
-    "to": ["marco.bianchi@codeplay.it", "giulia.russo@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it",
+      "giulia.russo@codeplay.it"
+    ],
     "date": "2026-11-24T10:05:00",
     "subject": "Sollecito pagamento fattura n. 2026/418",
     "body": "Buongiorno, la fattura n. 2026/418 scaduta il 20 novembre non risulta ancora pagata. Vi chiediamo un riscontro entro il 25 novembre. In allegato la copia della fattura. Davide Costa, LogiTrans",
-    "attachments": [{ "name": "fattura_2026_418.pdf", "type": "pdf", "sizeKb": 120 }],
+    "attachments": [
+      {
+        "name": "fattura_2026_418.pdf",
+        "type": "pdf",
+        "sizeKb": 120
+      }
+    ],
     "ai": {
       "category": "fornitore",
       "folder": "Amministrazione",
@@ -165,16 +415,38 @@
       "priorityReason": "Sollecito di pagamento con scadenza superata",
       "priorityScore": 70,
       "priorityFactors": [
-        { "factor": "Fornitore", "points": 15 },
-        { "factor": "Scadenza superata", "points": 25 },
-        { "factor": "Parole di urgenza", "points": 10 },
-        { "factor": "Richiesta di azione", "points": 10 },
-        { "factor": "Valutazione AI: rischio di ritardo nei pagamenti", "points": 10 }
+        {
+          "factor": "Fornitore",
+          "points": 15
+        },
+        {
+          "factor": "Scadenza superata",
+          "points": 25
+        },
+        {
+          "factor": "Parole di urgenza",
+          "points": 10
+        },
+        {
+          "factor": "Richiesta di azione",
+          "points": 10
+        },
+        {
+          "factor": "Valutazione AI: rischio di ritardo nei pagamenti",
+          "points": 10
+        }
       ],
       "flagReason": null,
       "summary": "LogiTrans sollecita il pagamento della fattura 2026/418, scaduta il 20 novembre, e chiedeva un riscontro entro il 25.",
-      "deadlines": [{ "date": "2026-11-25", "description": "Riscontro sul pagamento della fattura" }],
-      "taskIds": ["t6"],
+      "deadlines": [
+        {
+          "date": "2026-11-25",
+          "description": "Riscontro sul pagamento della fattura"
+        }
+      ],
+      "taskIds": [
+        "t6"
+      ],
       "suggestedReply": "Buongiorno Davide, ci scusiamo per il ritardo. Giulia dell'amministrazione sta verificando il pagamento e vi darà conferma in giornata. Cordiali saluti, Marco",
       "calendarEvent": null,
       "attachmentSummary": "Fattura di 2.400 euro più IVA per servizi di trasporto di ottobre, con scadenza il 20 novembre 2026.",
@@ -188,7 +460,9 @@
     "userId": "u1",
     "fromId": "c2",
     "from": "sara.verdi@codeplay.it",
-    "to": ["marco.bianchi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
     "date": "2026-11-26T09:50:00",
     "subject": "Code review release 2.3",
     "body": "Ciao Marco, la pull request della release 2.3 è pronta. Riesci ad approvarla entro domani mattina? Così facciamo il rilascio nel pomeriggio. Sara",
@@ -202,16 +476,38 @@
       "priorityReason": "Richiesta interna con scadenza domani",
       "priorityScore": 55,
       "priorityFactors": [
-        { "factor": "Interno", "points": 10 },
-        { "factor": "Scadenza entro 2 giorni", "points": 20 },
-        { "factor": "Parole di urgenza", "points": 10 },
-        { "factor": "Richiesta di azione", "points": 10 },
-        { "factor": "Valutazione AI: blocca un rilascio", "points": 5 }
+        {
+          "factor": "Interno",
+          "points": 10
+        },
+        {
+          "factor": "Scadenza entro 2 giorni",
+          "points": 20
+        },
+        {
+          "factor": "Parole di urgenza",
+          "points": 10
+        },
+        {
+          "factor": "Richiesta di azione",
+          "points": 10
+        },
+        {
+          "factor": "Valutazione AI: blocca un rilascio",
+          "points": 5
+        }
       ],
       "flagReason": null,
       "summary": "Sara chiede di approvare la pull request della release 2.3 entro domani mattina.",
-      "deadlines": [{ "date": "2026-11-27", "description": "Approvazione pull request release 2.3" }],
-      "taskIds": ["t7"],
+      "deadlines": [
+        {
+          "date": "2026-11-27",
+          "description": "Approvazione pull request release 2.3"
+        }
+      ],
+      "taskIds": [
+        "t7"
+      ],
       "suggestedReply": "Ciao Sara, la guardo oggi pomeriggio e ti confermo entro stasera. Marco",
       "calendarEvent": null,
       "attachmentSummary": null,
@@ -225,7 +521,12 @@
     "userId": "u1",
     "fromId": "c4",
     "from": "paolo.greco@codeplay.it",
-    "to": ["marco.bianchi@codeplay.it", "sara.verdi@codeplay.it", "giulia.russo@codeplay.it", "chiara.lombardi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it",
+      "sara.verdi@codeplay.it",
+      "giulia.russo@codeplay.it",
+      "chiara.lombardi@codeplay.it"
+    ],
     "date": "2026-11-26T10:05:00",
     "subject": "Pranzo di team venerdì",
     "body": "Ciao a tutti, venerdì alle 13 pranzo di team per festeggiare la chiusura del trimestre. Fatemi sapere se ci siete! Paolo",
@@ -239,15 +540,25 @@
       "priorityReason": "Comunicazione interna informale",
       "priorityScore": 10,
       "priorityFactors": [
-        { "factor": "Interno", "points": 10 },
-        { "factor": "Valutazione AI: comunicazione informale", "points": 0 }
+        {
+          "factor": "Interno",
+          "points": 10
+        },
+        {
+          "factor": "Valutazione AI: comunicazione informale",
+          "points": 0
+        }
       ],
       "flagReason": null,
       "summary": "Paolo organizza un pranzo di team venerdì alle 13.",
       "deadlines": [],
       "taskIds": [],
       "suggestedReply": "Ciao Paolo, ci sono volentieri! Marco",
-      "calendarEvent": { "title": "Pranzo di team", "start": "2026-11-27T13:00:00", "durationMinutes": 90 },
+      "calendarEvent": {
+        "title": "Pranzo di team",
+        "start": "2026-11-27T13:00:00",
+        "durationMinutes": 90
+      },
       "attachmentSummary": null,
       "suggestedContact": null,
       "confidence": 0.89
@@ -259,7 +570,9 @@
     "userId": "u1",
     "fromId": null,
     "from": "news@techweekly.com",
-    "to": ["marco.bianchi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
     "date": "2026-11-26T07:00:00",
     "subject": "Le 10 novità AI della settimana",
     "body": "Ecco le notizie più lette della settimana nel mondo dell'intelligenza artificiale... Per annullare l'iscrizione clicca qui.",
@@ -273,7 +586,10 @@
       "priorityReason": "Newsletter",
       "priorityScore": 0,
       "priorityFactors": [
-        { "factor": "Newsletter: punteggio azzerato", "points": 0 }
+        {
+          "factor": "Newsletter: punteggio azzerato",
+          "points": 0
+        }
       ],
       "flagReason": null,
       "summary": "Newsletter settimanale con le novità sull'intelligenza artificiale.",
@@ -292,7 +608,9 @@
     "userId": "u1",
     "fromId": null,
     "from": "eventi@cloudacademy-italia.it",
-    "to": ["marco.bianchi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
     "date": "2026-11-25T18:00:00",
     "subject": "Webinar gratuito: AI generativa in azienda",
     "body": "Iscriviti al nostro webinar gratuito del 10 dicembre sull'uso dell'AI generativa nei processi aziendali. Posti limitati! Per annullare l'iscrizione clicca qui.",
@@ -306,7 +624,10 @@
       "priorityReason": "Newsletter promozionale",
       "priorityScore": 0,
       "priorityFactors": [
-        { "factor": "Newsletter: punteggio azzerato", "points": 0 }
+        {
+          "factor": "Newsletter: punteggio azzerato",
+          "points": 0
+        }
       ],
       "flagReason": null,
       "summary": "Invito a un webinar gratuito sull'AI generativa in azienda il 10 dicembre.",
@@ -325,7 +646,9 @@
     "userId": "u1",
     "fromId": null,
     "from": "promo@premi-esclusivi.biz",
-    "to": ["marco.bianchi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
     "date": "2026-11-26T03:12:00",
     "subject": "Congratulazioni! Hai vinto un buono da 500 €",
     "body": "Sei stato selezionato tra migliaia di utenti! Clicca subito sul link per riscattare il tuo buono da 500 € prima che scada.",
@@ -339,7 +662,10 @@
       "priorityReason": "Spam",
       "priorityScore": 0,
       "priorityFactors": [
-        { "factor": "Spam: punteggio azzerato", "points": 0 }
+        {
+          "factor": "Spam: punteggio azzerato",
+          "points": 0
+        }
       ],
       "flagReason": "Mittente sconosciuto, dominio bloccato, promessa di un premio e link sospetto",
       "summary": "Email promozionale ingannevole che promette un buono in regalo.",
@@ -358,7 +684,9 @@
     "userId": "u1",
     "fromId": null,
     "from": "it-support@codeplay-security.co",
-    "to": ["marco.bianchi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
     "date": "2026-11-26T06:45:00",
     "subject": "Password in scadenza: verifica il tuo account entro 24 ore",
     "body": "Gentile utente, la tua password aziendale scadrà tra 24 ore. Per evitare il blocco dell'account inserisci le tue credenziali al link seguente.",
@@ -372,7 +700,10 @@
       "priorityReason": "Tentativo di phishing",
       "priorityScore": 0,
       "priorityFactors": [
-        { "factor": "Phishing: punteggio azzerato", "points": 0 }
+        {
+          "factor": "Phishing: punteggio azzerato",
+          "points": 0
+        }
       ],
       "flagReason": "Dominio simile ma diverso da quello aziendale (codeplay-security.co) e richiesta urgente di credenziali",
       "summary": "Falsa comunicazione dell'assistenza IT che chiede di inserire le credenziali aziendali.",
@@ -391,11 +722,19 @@
     "userId": "u1",
     "fromId": "c6",
     "from": "e.marino@novaenergia.it",
-    "to": ["marco.bianchi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
     "date": "2026-11-23T14:00:00",
     "subject": "Report mensile di ottobre",
     "body": "Ciao Marco, come ogni mese ti invio il report di utilizzo della piattaforma. Nessuna azione richiesta, solo per conoscenza. Elena",
-    "attachments": [{ "name": "report_ottobre_2026.pdf", "type": "pdf", "sizeKb": 610 }],
+    "attachments": [
+      {
+        "name": "report_ottobre_2026.pdf",
+        "type": "pdf",
+        "sizeKb": 610
+      }
+    ],
     "ai": {
       "category": "cliente",
       "folder": "Clienti VIP",
@@ -405,8 +744,14 @@
       "priorityReason": "Cliente VIP, comunicazione informativa senza richieste",
       "priorityScore": 40,
       "priorityFactors": [
-        { "factor": "Cliente VIP", "points": 35 },
-        { "factor": "Valutazione AI: solo informativa", "points": 5 }
+        {
+          "factor": "Cliente VIP",
+          "points": 35
+        },
+        {
+          "factor": "Valutazione AI: solo informativa",
+          "points": 5
+        }
       ],
       "flagReason": null,
       "summary": "Nova Energia invia il report mensile di ottobre, solo per conoscenza.",
@@ -425,7 +770,9 @@
     "userId": "u1",
     "fromId": null,
     "from": "r.galli@medicaitalia.it",
-    "to": ["marco.bianchi@codeplay.it"],
+    "to": [
+      "marco.bianchi@codeplay.it"
+    ],
     "date": "2026-11-26T10:20:00",
     "subject": "Richiesta informazioni per un progetto di digitalizzazione",
     "body": "Buongiorno, sono Roberto Galli, responsabile IT di Medica Italia. Ci avete segnalato un collega di Acme Bank: stiamo valutando un fornitore per digitalizzare il nostro portale pazienti. Sarebbe possibile organizzare una call conoscitiva la prossima settimana? Cordiali saluti, Roberto Galli, Responsabile IT, Medica Italia",
@@ -439,18 +786,34 @@
       "priorityReason": "Potenziale nuovo cliente con richiesta commerciale concreta",
       "priorityScore": 60,
       "priorityFactors": [
-        { "factor": "Nuovo contatto", "points": 30 },
-        { "factor": "Richiesta di azione", "points": 10 },
-        { "factor": "Valutazione AI: potenziale cliente segnalato da un cliente VIP", "points": 20 }
+        {
+          "factor": "Nuovo contatto",
+          "points": 30
+        },
+        {
+          "factor": "Richiesta di azione",
+          "points": 10
+        },
+        {
+          "factor": "Valutazione AI: potenziale cliente segnalato da un cliente VIP",
+          "points": 20
+        }
       ],
       "flagReason": "Mittente non in rubrica, ma dominio aziendale credibile e richiesta specifica",
       "summary": "Medica Italia, segnalata da Acme Bank, chiede una call conoscitiva per un progetto di digitalizzazione del portale pazienti.",
       "deadlines": [],
-      "taskIds": ["t10"],
+      "taskIds": [
+        "t10"
+      ],
       "suggestedReply": "Buongiorno Roberto, grazie per averci contattato. Saremo felici di conoscervi: le propongo martedì 1 dicembre alle 11 oppure mercoledì 2 alle 10. Mi faccia sapere quale preferisce. Cordiali saluti, Marco Bianchi",
       "calendarEvent": null,
       "attachmentSummary": null,
-      "suggestedContact": { "name": "Roberto Galli", "email": "r.galli@medicaitalia.it", "company": "Medica Italia", "type": "cliente" },
+      "suggestedContact": {
+        "name": "Roberto Galli",
+        "email": "r.galli@medicaitalia.it",
+        "company": "Medica Italia",
+        "type": "cliente"
+      },
       "confidence": 0.88
     },
     "status": "da_gestire"

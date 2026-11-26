@@ -1,11 +1,11 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, Info, RotateCcw, X } from "lucide-react";
+import { CheckCircle2, Info, X } from "lucide-react";
 import { useStandByMe } from "@/context/StandByMeContext";
 
 export function ToastContainer() {
-  const { toasts, dismissToast, undoAuditEntry } = useStandByMe();
+  const { toasts, dismissToast } = useStandByMe();
 
   if (toasts.length === 0) return null;
 
@@ -36,19 +36,6 @@ export function ToastContainer() {
               <p className="mt-0.5 text-xs text-[#64748B]">
                 {toast.description}
               </p>
-            )}
-            {toast.auditId && (
-              <button
-                type="button"
-                onClick={() => {
-                  undoAuditEntry(toast.auditId!);
-                  dismissToast(toast.id);
-                }}
-                className="mt-2 inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-[#0F172A] transition hover:bg-slate-200"
-              >
-                <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
-                Annulla
-              </button>
             )}
           </div>
           <button

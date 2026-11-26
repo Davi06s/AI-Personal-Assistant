@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   Calendar,
   CheckSquare,
-  History,
   Inbox,
   LayoutDashboard,
   MessageSquare,
@@ -18,13 +17,11 @@ import {
 } from "lucide-react";
 import { useStandByMe } from "@/context/StandByMeContext";
 
-const NAV_ITEMS = [
+const MAIN_NAV_ITEMS = [
   { href: "/", label: "Daily Briefing", shortLabel: "Briefing", icon: LayoutDashboard },
   { href: "/posta", label: "Posta", shortLabel: "Posta", icon: Inbox },
   { href: "/task", label: "Task e Checklist", shortLabel: "Task", icon: CheckSquare },
   { href: "/calendario", label: "Calendario", shortLabel: "Calendario", icon: Calendar },
-  { href: "/registro", label: "Registro Attività", shortLabel: "Registro", icon: History },
-  { href: "/impostazioni", label: "Impostazioni", shortLabel: "Impostazioni", icon: Settings },
 ];
 
 export function Sidebar() {
@@ -34,6 +31,7 @@ export function Sidebar() {
     tasks,
     calendarEvents,
     settings,
+    isChatOpen,
     setIsChatOpen,
     resetDemo,
   } = useStandByMe();
@@ -54,17 +52,19 @@ export function Sidebar() {
     return null;
   };
 
+  const settingsActive = pathname === "/impostazioni";
+
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-[#E2E8F0] lg:bg-white">
-        <div className="flex h-16 items-center justify-between border-b border-[#E2E8F0] px-5">
+      <aside className="hidden lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-[#E2E8F0] lg:bg-white">
+        <div className="flex h-14 items-center justify-between border-b border-[#E2E8F0] px-4">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4F46E5] text-white">
               <Play className="h-4 w-4 fill-current" />
             </div>
             <div>
-              <div className="flex items-center gap-1 text-xs font-bold tracking-wider text-[#4F46E5]">
+              <div className="text-[11px] font-bold tracking-wider text-[#4F46E5]">
                 CODE PLAY
               </div>
               <div className="text-sm font-semibold leading-tight text-[#0F172A]">
@@ -75,7 +75,7 @@ export function Sidebar() {
         </div>
 
         <nav className="flex-1 space-y-1 p-3" aria-label="Navigazione principale">
-          {NAV_ITEMS.map((item) => {
+          {MAIN_NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             const Icon = item.icon;
             const badge = getBadge(item.href);
@@ -84,19 +84,19 @@ export function Sidebar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition ${
                   active
                     ? "bg-indigo-50 text-[#4F46E5]"
                     : "text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A]"
                 }`}
               >
-                <span className="flex items-center gap-3">
-                  <Icon className="h-5 w-5" strokeWidth={1.5} />
+                <span className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4" strokeWidth={1.75} />
                   {item.label}
                 </span>
                 {badge !== null && (
                   <span
-                    className={`font-mono-tech rounded-full px-2 py-0.5 text-xs font-semibold ${
+                    className={`font-mono-tech rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                       active
                         ? "bg-[#4F46E5] text-white"
                         : "bg-slate-100 text-[#0F172A]"
@@ -110,41 +110,46 @@ export function Sidebar() {
           })}
         </nav>
 
-        <div className="space-y-3 border-t border-[#E2E8F0] p-4">
+        {/* Bottom-aligned Controls & Settings */}
+        <div className="space-y-2 border-t border-[#E2E8F0] p-3">
           <button
             type="button"
-            onClick={() => setIsChatOpen(true)}
-            className="flex w-full items-center justify-between rounded-lg border border-teal-200 bg-teal-50/70 px-3 py-2.5 text-sm font-medium text-[#0F172A] transition hover:bg-teal-100/70"
+            onClick={() => setIsChatOpen((prev) => !prev)}
+            className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-xs font-medium transition ${
+              isChatOpen
+                ? "border-teal-200 bg-teal-50/70 text-[#0F172A]"
+                : "border-[#E2E8F0] bg-white text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A]"
+            }`}
           >
             <span className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#14B8A6]" strokeWidth={1.75} />
+              <Sparkles className="h-3.5 w-3.5 text-[#14B8A6]" strokeWidth={1.75} />
               Assistente AI
             </span>
-            <kbd className="font-mono-tech rounded border border-teal-200 bg-white px-1.5 py-0.5 text-[11px] text-[#64748B]">
+            <kbd className="font-mono-tech rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[10px] text-[#64748B]">
               /
             </kbd>
           </button>
 
           <Link
             href="/impostazioni"
-            className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs transition hover:bg-slate-100"
+            className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition ${
+              settingsActive
+                ? "bg-indigo-50 text-[#4F46E5]"
+                : "text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A]"
+            }`}
           >
-            <span className="flex items-center gap-2 font-medium text-[#0F172A]">
-              <ShieldCheck
-                className={`h-4 w-4 ${
-                  isExtendedAutonomy ? "text-amber-500" : "text-[#14B8A6]"
-                }`}
-                strokeWidth={1.75}
-              />
-              Autonomia
+            <span className="flex items-center gap-2.5">
+              <Settings className="h-4 w-4" strokeWidth={1.75} />
+              Impostazioni
             </span>
             <span
-              className={`rounded-full px-2 py-0.5 font-medium ${
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
                 isExtendedAutonomy
                   ? "bg-amber-100 text-amber-800"
                   : "bg-teal-100 text-teal-800"
               }`}
             >
+              <ShieldCheck className="h-3 w-3" />
               {isExtendedAutonomy ? "Estesa" : "Conferma"}
             </span>
           </Link>
@@ -152,7 +157,7 @@ export function Sidebar() {
           <button
             type="button"
             onClick={resetDemo}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#64748B] transition hover:bg-slate-50 hover:text-[#0F172A]"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#64748B] transition hover:bg-slate-50 hover:text-[#0F172A]"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
             Reset Demo
@@ -160,34 +165,41 @@ export function Sidebar() {
         </div>
       </aside>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom Nav */}
       <nav
         aria-label="Navigazione mobile"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-[#E2E8F0] bg-white px-2 py-1.5 lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-[#E2E8F0] bg-white px-1 py-1.5 lg:hidden"
       >
-        {NAV_ITEMS.slice(0, 4).map((item) => {
+        {MAIN_NAV_ITEMS.map((item) => {
           const active = pathname === item.href;
           const Icon = item.icon;
+          const badge = getBadge(item.href);
+
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex min-w-[56px] flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium ${
+              className={`relative flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium ${
                 active ? "text-[#4F46E5]" : "text-[#64748B]"
               }`}
             >
-              <Icon className="h-5 w-5" strokeWidth={1.5} />
+              <Icon className="h-5 w-5" strokeWidth={1.6} />
               <span>{item.shortLabel}</span>
+              {badge !== null && (
+                <span className="font-mono-tech absolute right-1 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#4F46E5] px-1 text-[10px] font-bold text-white">
+                  {badge}
+                </span>
+              )}
             </Link>
           );
         })}
         <button
           type="button"
           onClick={() => setIsChatOpen(true)}
-          className="flex min-w-[56px] flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium text-[#14B8A6]"
+          className="flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium text-[#14B8A6]"
         >
-          <MessageSquare className="h-5 w-5" strokeWidth={1.5} />
-          <span>Chat ✦</span>
+          <MessageSquare className="h-5 w-5" strokeWidth={1.6} />
+          <span>AI</span>
         </button>
       </nav>
     </>

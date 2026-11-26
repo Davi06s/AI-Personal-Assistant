@@ -1,0 +1,80 @@
+[
+  {
+    "id": "cal-base-1",
+    "title": "Allineamento settimanale team CODE PLAY",
+    "start": "2026-11-26T09:00:00",
+    "durationMinutes": 45,
+    "participants": [
+      "Marco Bianchi",
+      "Sara Verdi",
+      "Giulia Russo",
+      "Paolo Greco",
+      "Chiara Lombardi"
+    ],
+    "status": "confirmed",
+    "location": "Google Meet"
+  },
+  {
+    "id": "cal-base-2",
+    "title": "Check-in trimestrale Nova Energia",
+    "start": "2026-11-26T15:30:00",
+    "durationMinutes": 45,
+    "participants": [
+      "Marco Bianchi",
+      "Elena Marino"
+    ],
+    "status": "confirmed",
+    "location": "Microsoft Teams"
+  },
+  {
+    "id": "cal-base-3",
+    "title": "Review pipeline Q4 con Sales",
+    "start": "2026-11-27T10:30:00",
+    "durationMinutes": 60,
+    "participants": [
+      "Marco Bianchi",
+      "Paolo Greco"
+    ],
+    "status": "confirmed",
+    "location": "Sala Riunioni B"
+  },
+  {
+    "id": "cal-draft-e1",
+    "emailId": "e1",
+    "title": "Call rinnovo contratto Acme Bank",
+    "start": "2026-11-30T10:00:00",
+    "durationMinutes": 30,
+    "participants": [
+      "Marco Bianchi",
+      "Luca Ferri"
+    ],
+    "status": "draft",
+    "location": "Da confermare"
+  },
+  {
+    "id": "cal-draft-e4",
+    "emailId": "e4",
+    "title": "Stato avanzamento RetailPlus",
+    "start": "2026-12-02T15:00:00",
+    "durationMinutes": 60,
+    "participants": [
+      "Marco Bianchi",
+      "Anna Conti"
+    ],
+    "status": "draft",
+    "location": "Da confermare"
+  },
+  {
+    "id": "cal-draft-e7",
+    "emailId": "e7",
+    "title": "Pranzo di team",
+    "start": "2026-11-27T13:00:00",
+    "durationMinutes": 90,
+    "participants": [
+      "Marco Bianchi",
+      "Paolo Greco"
+    ],
+    "status": "draft",
+    "location": "Da confermare"
+  }
+]

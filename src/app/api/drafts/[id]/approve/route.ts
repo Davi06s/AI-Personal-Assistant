@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { initialEmails } from "@/lib/data";
+import { readJsonFile, writeJsonFile } from "@/lib/db";
+import type { Email } from "@/types";
 
 const approveSchema = z.object({
   type: z.enum(["reply", "calendar"]),
@@ -22,18 +23,32 @@ export async function POST(
       );
     }
 
-    const email = initialEmails.find((e) => e.id === id);
+    const emails = await readJsonFile<Email[]>("emails.json");
+    const email = emails.find((e) => e.id === id);
     if (!email) {
       return NextResponse.json({ error: "Email non trovata" }, { status: 404 });
+    }
+
+    const finalText = parsed.data.editedText ?? email.ai.suggestedReply;
+    if (parsed.data.type === "reply") {
+      const nextEmails = emails.map((e) =>
+        e.id === id
+          ? {
+              ...e,
+              status: "gestita" as const,
+              ai: { ...e.ai, suggestedReply: finalText },
+            }
+          : e
+      );
+      await writeJsonFile("emails.json", nextEmails);
     }
 
     return NextResponse.json({
       approved: true,
       emailId: id,
       type: parsed.data.type,
-      finalText: parsed.data.editedText ?? email.ai.suggestedReply,
+      finalText,
       status: "gestita",
-      auditRecordedAt: new Date().toISOString(),
     });
   } catch {
     return NextResponse.json({ error: "Errore interno" }, { status: 500 });
