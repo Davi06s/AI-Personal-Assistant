@@ -1,0 +1,46 @@
+{
+  "mailboxOwnerId": "c1",
+  "demoToday": "2026-11-26",
+  "folders": ["Clienti VIP", "Clienti standard", "Nuovi contatti", "Interno", "Amministrazione", "Newsletter", "Spam"],
+  "autonomy": {
+    "autoArchiveNewsletter": true,
+    "autoMoveSpam": true,
+    "autoCreateTasks": true,
+    "autoSendReply": false,
+    "autoAddCalendar": false,
+    "autoAddContact": false,
+    "minConfidenceForAutoAction": 0.85
+  },
+  "priority": {
+    "vipTiers": ["vip"],
+    "urgentKeywords": ["urgente", "entro", "scadenza", "bloccante"],
+    "senderPoints": {
+      "vip": 35,
+      "nuovo_contatto": 30,
+      "standard": 20,
+      "fornitore": 15,
+      "interno": 10,
+      "sconosciuto": 0
+    },
+    "deadlinePoints": {
+      "scaduta_o_oggi": 25,
+      "entro_2_giorni": 20,
+      "entro_7_giorni": 10
+    },
+    "urgentKeywordPoints": 10,
+    "actionRequestedPoints": 10,
+    "aiMaxPoints": 20,
+    "spamAndNewsletterScore": 0,
+    "thresholds": { "alta": 60, "media": 35 }
+  },
+  "filters": {
+    "trustedDomains": ["codeplay.it", "acmebank.it", "novaenergia.it", "retailplus.it", "logitrans.it"],
+    "blockedDomains": ["premi-esclusivi.biz"]
+  },
+  "privacy": {
+    "maskPersonalData": true,
+    "dataRegion": "eu-south-1",
+    "retentionDays": 30,
+    "sendAttachmentsToAI": true
+  }
+}

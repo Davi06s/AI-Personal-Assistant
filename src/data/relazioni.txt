@@ -1,0 +1,7 @@
+organizations.id --> users.orgId
+users.id --> contacts.userId
+users.id --> emails.userId
+users.id --> tasks.userId
+contacts.id --> emails.fromId (chi ha inviato)
+contacts.id --> tasks.ownerId (chi deve fare il task)
+emails.id --> tasks.emailId (da quale email nasce il task)
